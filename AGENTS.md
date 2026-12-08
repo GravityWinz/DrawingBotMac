@@ -19,6 +19,11 @@ technical readiness. See docs/PROTOTYPE_PLAN.md.
 
 ## Engineering defaults
 
+- Preserve user workflows, plotting semantics, and export behavior rather than
+  translating legacy JavaFX or web implementation patterns literally. Ship thin
+  end-to-end slices before attempting full parity.
+- Define typed engine/project contracts before implementation. Expose PFM settings
+  as metadata/schema where practical rather than hardcoded UI-only forms.
 - Keep generators independent and use explicit typed contracts with physical units,
   pen assignments, generator versions, seeds, and stroke provenance.
 - Batch geometry across the Rust/Swift boundary; define ownership, errors,
@@ -42,10 +47,36 @@ in tooling. Record its commit and working-tree state for comparisons. Never
 silently alter the reference checkout or discard its local changes. Do not extract
 a separate shared-engine repository until actual reuse warrants it.
 
-This repository currently has no remote. Keep changes on `codex/` feature branches,
-make meaningful commits, and run relevant checks. Once a remote exists, prefer
-issue-driven work and draft PRs; merge only with explicit user acceptance.
-Do not publish a remote repository without user direction.
+## Development workflow
+
+Follow docs/DEVELOPMENT_WORKFLOW.md, adapted from DrawingBotV4's AGENTS.md and
+README.md. This is the required issue-driven, branch-first workflow:
+
+- Inspect the issue and acceptance target before implementation whenever practical.
+- Start from current `master`; update from `origin/master` when a remote exists.
+- Create `codex/issue-<number>-<short-slug>` before implementation. Reuse an existing
+  matching issue branch; sync stale branches with current master without losing work.
+- Keep one issue per branch/PR unless explicitly approved otherwise. Make small,
+  meaningful commits and update the issue at major milestones.
+- Track Todo → In Progress → In Review → Done; mark Done after accepted work merges.
+- Run relevant macOS Swift/Rust checks and behavioral verification before a PR.
+- Open a draft PR targeting `master` after checks pass, unless asked for an earlier
+  draft. Reference the issue in the title where practical, include `Closes #<number>`
+  when appropriate, and report verification and material limitations in the body.
+- Prefer squash merge. Never merge without explicit user acceptance or instruction;
+  normal CLI command authorization does not waive this acceptance gate.
+- Avoid unrelated changes, direct feature work on master, duplicate issue branches,
+  and one giant commit when useful working checkpoints are practical.
+
+Until a GitHub remote exists, use `codex/<short-slug>` branches from local master,
+record scope/acceptance and progress locally, and commit verified work for review.
+Do not invent issue numbers or claim a PR was created. See the local-only process
+in docs/DEVELOPMENT_WORKFLOW.md. Do not publish a remote without user direction.
+
+Routine non-destructive `gh` issue, label, repository, and PR workflow commands are
+approved by default; do not repeatedly ask for permission. Merge still requires
+explicit acceptance. Do not infer permission for destructive operations or remote
+publication from routine command approval.
 
 ## Shared knowledge vault
 
@@ -55,4 +86,9 @@ pages and cited sources before significant design decisions. This prototype uses
 project identifier `drawingbot-mac`; its migration context is `drawingbot-v4`.
 Record significant accepted/proposed decisions distinctly, link related pages,
 update the index, and append the activity log. Never modify immutable sources.
+Record significant decisions under wiki/analyses/drawingbot-mac-<decision-slug>.md
+with context, alternatives, decision, rationale, consequences, status, and evidence.
+Use the project slug in filenames and tags; preserve superseded decisions and link
+to replacements. Keep DrawingBotMac primary and m-mind secondary; explicitly read
+the vault instructions rather than assuming they are loaded automatically.
 Keep implementation setup here and link it from the vault.
