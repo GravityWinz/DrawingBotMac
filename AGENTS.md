@@ -53,22 +53,25 @@ Follow docs/DEVELOPMENT_WORKFLOW.md, adapted from DrawingBotV4's AGENTS.md and
 README.md. This is the required issue-driven, branch-first workflow:
 
 - Inspect the issue and acceptance target before implementation whenever practical.
-- Start from current `master`; update from `origin/master` when a remote exists.
+- Use `main` as the sole long-lived integration branch; do not introduce a
+  separate develop or release integration branch. Develop changes on short-lived
+  feature branches and merge reviewed work back into `main`.
+- Start from current `main`; update from `origin/main` when a remote exists.
 - Create `codex/issue-<number>-<short-slug>` before implementation. Reuse an existing
-  matching issue branch; sync stale branches with current master without losing work.
+  matching issue branch; sync stale branches with current main without losing work.
 - Keep one issue per branch/PR unless explicitly approved otherwise. Make small,
   meaningful commits and update the issue at major milestones.
 - Track Todo → In Progress → In Review → Done; mark Done after accepted work merges.
 - Run relevant macOS Swift/Rust checks and behavioral verification before a PR.
-- Open a draft PR targeting `master` after checks pass, unless asked for an earlier
+- Open a draft PR targeting `main` after checks pass, unless asked for an earlier
   draft. Reference the issue in the title where practical, include `Closes #<number>`
   when appropriate, and report verification and material limitations in the body.
 - Prefer squash merge. Never merge without explicit user acceptance or instruction;
   normal CLI command authorization does not waive this acceptance gate.
-- Avoid unrelated changes, direct feature work on master, duplicate issue branches,
+- Avoid unrelated changes, direct feature work on main, duplicate issue branches,
   and one giant commit when useful working checkpoints are practical.
 
-Until a GitHub remote exists, use `codex/<short-slug>` branches from local master,
+Until a GitHub remote exists, use `codex/<short-slug>` branches from local main,
 record scope/acceptance and progress locally, and commit verified work for review.
 Do not invent issue numbers or claim a PR was created. See the local-only process
 in docs/DEVELOPMENT_WORKFLOW.md. Do not publish a remote without user direction.
