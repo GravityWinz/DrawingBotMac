@@ -78,17 +78,35 @@ approved by default; do not repeatedly ask for permission. Merge still requires
 explicit acceptance. Do not infer permission for destructive operations or remote
 publication from routine command approval.
 
-## Shared knowledge vault
+## Shared knowledge vault: m-mind
 
-Use `/Users/mlutze/dev/m-mind` as the secondary knowledge folder. Read its
-AGENTS.md explicitly before use. Search wiki/index.md and relevant maintained
-pages and cited sources before significant design decisions. This prototype uses
-project identifier `drawingbot-mac`; its migration context is `drawingbot-v4`.
-Record significant accepted/proposed decisions distinctly, link related pages,
-update the index, and append the activity log. Never modify immutable sources.
-Record significant decisions under wiki/analyses/drawingbot-mac-<decision-slug>.md
-with context, alternatives, decision, rationale, consequences, status, and evidence.
-Use the project slug in filenames and tags; preserve superseded decisions and link
-to replacements. Keep DrawingBotMac primary and m-mind secondary; explicitly read
-the vault instructions rather than assuming they are loaded automatically.
-Keep implementation setup here and link it from the vault.
+Use `/Users/mlutze/dev/m-mind` as this project's persistent knowledge vault.
+The project identifier is `drawingbot-mac`; `drawingbot-v4` is its migration
+context. All `wiki/` paths below are relative to the vault, not this repository.
+Keep DrawingBotMac as the primary project folder and attach m-mind as a secondary
+folder for vault access. Do not assume secondary-folder instructions load automatically.
+
+Before using the vault:
+
+- Explicitly read `/Users/mlutze/dev/m-mind/AGENTS.md` and follow its rules for
+  every vault change.
+- Search `/Users/mlutze/dev/m-mind/wiki/index.md` first, then read relevant
+  maintained pages and their cited sources.
+- Consult existing DrawingBot native redesign and project-separation decisions
+  before significant design choices; distinguish accepted decisions from proposals.
+
+During project work:
+
+- Consult relevant vault knowledge before significant design decisions.
+- Record significant agreed decisions under
+  `wiki/analyses/drawingbot-mac-<decision-slug>.md`.
+- Include context, alternatives, decision, rationale, consequences, status, and
+  supporting evidence. Clearly label proposed decisions and unresolved questions.
+- Save durable project knowledge in the appropriate wiki section, with
+  `drawingbot-mac` in filenames and tags; link related DrawingBotV4 knowledge.
+- Link related pages, update `wiki/index.md`, and append an activity entry to
+  `wiki/log.md` for vault maintenance, substantial queries, and decision updates.
+- Preserve superseded decisions and link to replacements rather than deleting history.
+- Keep implementation-specific setup and usage documentation in DrawingBotMac;
+  link it from the vault instead of maintaining duplicate copies.
+- Never modify immutable vault sources during normal maintenance.

@@ -21,3 +21,8 @@ behavior-preserving, thin-slice, and vault documentation expectations.
 Reviewed source/target coverage, local Markdown links, and `git diff --check`.
 Prose-only change; no application build or behavior tests required. No issue/PR
 created because the project has no remote. Awaiting user review; not merged.
+
+Follow-up: expanded AGENTS.md into an explicit m-mind checklist covering absolute
+vault paths, primary/secondary folders, instruction loading, index-first lookup,
+decision records, provenance, project tags, index/log updates, supersession, and
+immutable sources. Verified the checklist against V4 and vault instructions.
