@@ -1,0 +1,11 @@
+# Swift / macOS
+.build/
+.swiftpm/
+DerivedData/
+.DS_Store
+*.xcuserstate
+xcuserdata/
+# Rust / local output
+target/
+.env
+artifacts/

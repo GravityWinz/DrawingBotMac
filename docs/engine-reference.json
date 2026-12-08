@@ -1,0 +1,12 @@
+{
+  "project": "DrawingBotV4",
+  "commit": "4d04aab9dcdbdb14f10d220d49ca2fee092cf735",
+  "crate": "crates/drawing-engine",
+  "checkout_status": "M AGENTS.md\n M README.md\n M crates/drawing-engine/src/lib.rs\n?? .DS_Store\n?? .claude/\n?? DrawingBotV3/src/main/java/graphify-out/\n?? TestImages/.DS_Store\n?? TestImages/image.drawingbotv3\n?? TestImages/image_output_from_V3.svg\n?? docs/CODE_REVIEW_2026-07-03.md\n?? graphify-out-v3-focused/\n?? graphify-out/",
+  "engine_files_sha256": {
+    "crates/drawing-engine/Cargo.toml": "ca1d660dbe4150e6e407676ae6aafaa18fcaf8d51f564ef69f7149945b90ab7f",
+    "crates/drawing-engine/src/lib.rs": "bff7cbed31f4e6457677326acada0d6adcb6cee4dbb4ecaa0b0d8be21b7c67c0",
+    "crates/drawing-engine/src/main.rs": "efaf1eca620a4d0417e746b12988ee5487c070f8a1287e3c04183201882c9e77"
+  },
+  "note": "External working-tree snapshot; hashes supplement the commit. Not a dependency lock or a complete reproducibility record."
+}
