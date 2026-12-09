@@ -73,6 +73,9 @@ Run from the repository root and report actual results:
 - Check local documentation links and consistency for prose-only changes; an
   application rebuild is not required for documentation alone.
 
+The [native capability benchmark](docs/NATIVE_BENCHMARKS.md) documents the separate
+`scripts/measure-reference.sh` command for producing and measuring V4 fixtures.
+
 Current gaps: no Swift test target, local Rust crate/bridge, unified check script,
 CI workflow, or automated drawing/persistence checks exist yet. Add and document
 exact commands as these arrive; do not report planned checks as passing. Keep

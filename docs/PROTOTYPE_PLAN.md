@@ -18,7 +18,8 @@ for the boundary and fixtures. The present shell implements none of these yet.
 Measure representative drawing sizes: stroke/point counts, transfer bytes,
 generation time, cancellation latency, memory, and pan/zoom responsiveness. Record
 the toolchain, hardware, source image/settings, V4 commit, and working-tree state.
-Choose practical acceptance thresholds before running the capability benchmark.
+Use the predeclared thresholds and fixture procedure in
+[the native capability benchmark](NATIVE_BENCHMARKS.md).
 Verify save/reopen preserves the accepted geometry without regeneration.
 
 Use SwiftUI for controls and keep the drawing surface replaceable. Evaluate UniFFI

@@ -1,0 +1,383 @@
+{
+  "measurementDateLocal": "2026-12-08",
+  "runProfile": "cargo release",
+  "warmupRunsPerCase": 1,
+  "recordedRunsPerCase": 5,
+  "engineSegmentSafetyBudget": 500000,
+  "host": {
+    "model": "Mac17,8",
+    "chip": "Apple M5 Pro",
+    "memoryBytes": 51539607552,
+    "macOS": "26.6.2 (25G83)",
+    "rustc": "1.100.1 (20ddd0171 2026-11-25)",
+    "rustTarget": "aarch64-apple-darwin",
+    "cargo": "1.100.1 (3acc79c0c 2026-11-05)",
+    "swift": "6.4 (swiftlang-6.4.0.34.1 clang-2100.3.34.1)"
+  },
+  "reference": {
+    "commit": "4d04aab9dcdbdb14f10d220d49ca2fee092cf735",
+    "worktreeDirty": true,
+    "changedEnginePaths": [
+      "crates/drawing-engine/src/lib.rs"
+    ],
+    "engineDiffSummary": "Local removal of one G-code assertion in tests. The tracked photos match the reference commit.",
+    "enginePatchSha256": "5d095ef8da0f6f17d293f389ec8a77808e65178865b2678f2c1e377b163d2ff1",
+    "engineCrateVersion": "0.1.0",
+    "engineFilesSha256": {
+      "crates/drawing-engine/Cargo.toml": "ca1d660dbe4150e6e407676ae6aafaa18fcaf8d51f564ef69f7149945b90ab7f",
+      "crates/drawing-engine/Cargo.lock": "83a232e3d851c977bc743a7020d07616ae5de1442f0fc70aecbb3d2ddbf72447",
+      "crates/drawing-engine/src/lib.rs": "bff7cbed31f4e6457677326acada0d6adcb6cee4dbb4ecaa0b0d8be21b7c67c0",
+      "crates/drawing-engine/src/main.rs": "efaf1eca620a4d0417e746b12988ee5487c070f8a1287e3c04183201882c9e77"
+    }
+  },
+  "cases": [
+    {
+      "drawingArea": {
+        "height": 148.0,
+        "padding": {
+          "bottom": 10.0,
+          "left": 10.0,
+          "right": 10.0,
+          "top": 10.0
+        },
+        "scalingMode": "fit-with-padding",
+        "units": "mm",
+        "width": 210.0
+      },
+      "geometryFile": "mountain-small.geometry.json",
+      "measurements": {
+        "endpointCount": 2400,
+        "engineName": "drawing-engine",
+        "geometryJsonBytes": 148631,
+        "packedEndpointBytes": 38400,
+        "responseVersion": "1.0",
+        "segmentCount": 1200,
+        "strokeCount": 10,
+        "warnings": [],
+        "workingImage": {
+          "canvasPixelsPerMm": 2.857142857142857,
+          "canvasRenderedPenWidthPx": 1.0,
+          "clipLeftPx": 29,
+          "clipTopPx": 29,
+          "heightPx": 423,
+          "importDpi": 150.0,
+          "pixelsPerMm": 2.857142857142857,
+          "plottableHeightPx": 365,
+          "plottableWidthPx": 542,
+          "plottingResolution": 1.0,
+          "rasterPolicy": "parity",
+          "renderedPenWidthPx": 1.0,
+          "rescaleMode": "normal-quality",
+          "scalingMode": "fit-with-padding",
+          "sourceHeightPx": 1080,
+          "sourceWidthPx": 1920,
+          "targetPenWidth": 0.35,
+          "widthPx": 600
+        }
+      },
+      "pens": [
+        {
+          "color": "#111111",
+          "id": "black",
+          "widthMm": 0.35
+        }
+      ],
+      "pfmId": "sketch-lines",
+      "plotCallElapsedMs": [
+        53.276,
+        52.327,
+        51.847,
+        51.771,
+        51.978
+      ],
+      "preprocessing": {
+        "brightness": 0,
+        "contrast": 0,
+        "invert": false
+      },
+      "raster": {
+        "importDpi": 150.0,
+        "policy": "parity",
+        "rescaleMode": "normal-quality",
+        "targetPenWidth": 0.35
+      },
+      "settings": {
+        "lineMaxLimit": 1200,
+        "maxLineLength": 120,
+        "minLineLength": 5,
+        "optimisePathOrder": false,
+        "plottingResolution": 1.0,
+        "randomSeed": 0
+      },
+      "source": "TestImages/Mountain.jpg",
+      "sourceHeightPx": 1080,
+      "sourceWidthPx": 1920,
+      "geometrySha256": "2b2bafcd0c703b981d1ff9fd21c94f2459b725659b28ad76b11991ccb28b6b68",
+      "medianPlotCallElapsedMs": 51.978,
+      "sourceSha256": "674535915ea1185ac378a48e6462dafd15140d89a87ba5f60501df7871de5d6b",
+      "sourceExifOrientation": null,
+      "effectiveOrientation": 1
+    },
+    {
+      "drawingArea": {
+        "height": 420.0,
+        "padding": {
+          "bottom": 10.0,
+          "left": 10.0,
+          "right": 10.0,
+          "top": 10.0
+        },
+        "scalingMode": "fit-with-padding",
+        "units": "mm",
+        "width": 594.0
+      },
+      "geometryFile": "mountain-large.geometry.json",
+      "measurements": {
+        "endpointCount": 480000,
+        "engineName": "drawing-engine",
+        "geometryJsonBytes": 29478037,
+        "packedEndpointBytes": 7680000,
+        "responseVersion": "1.0",
+        "segmentCount": 240000,
+        "strokeCount": 2133,
+        "warnings": [],
+        "workingImage": {
+          "canvasPixelsPerMm": 5.0,
+          "canvasRenderedPenWidthPx": 1.0,
+          "clipLeftPx": 50,
+          "clipTopPx": 50,
+          "heightPx": 2100,
+          "importDpi": 150.0,
+          "pixelsPerMm": 5.0,
+          "plottableHeightPx": 2000,
+          "plottableWidthPx": 2870,
+          "plottingResolution": 1.0,
+          "rasterPolicy": "parity",
+          "renderedPenWidthPx": 1.0,
+          "rescaleMode": "normal-quality",
+          "scalingMode": "fit-with-padding",
+          "sourceHeightPx": 1080,
+          "sourceWidthPx": 1920,
+          "targetPenWidth": 0.2,
+          "widthPx": 2970
+        }
+      },
+      "pens": [
+        {
+          "color": "#111111",
+          "id": "black",
+          "widthMm": 0.2
+        }
+      ],
+      "pfmId": "sketch-lines",
+      "plotCallElapsedMs": [
+        4576.852,
+        4577.661,
+        4569.789,
+        4601.412,
+        4586.641
+      ],
+      "preprocessing": {
+        "brightness": 0,
+        "contrast": 0,
+        "invert": false
+      },
+      "raster": {
+        "importDpi": 150.0,
+        "policy": "parity",
+        "rescaleMode": "normal-quality",
+        "targetPenWidth": 0.2
+      },
+      "settings": {
+        "lineMaxLimit": 240000,
+        "maxLineLength": 120,
+        "minLineLength": 5,
+        "optimisePathOrder": false,
+        "plottingResolution": 1.0,
+        "randomSeed": 0
+      },
+      "source": "TestImages/Mountain.jpg",
+      "sourceHeightPx": 1080,
+      "sourceWidthPx": 1920,
+      "geometrySha256": "9cd89ed001293434014e29bcc853dc826f60b04901bc599391e141c4110a0fae",
+      "medianPlotCallElapsedMs": 4577.661,
+      "sourceSha256": "674535915ea1185ac378a48e6462dafd15140d89a87ba5f60501df7871de5d6b",
+      "sourceExifOrientation": null,
+      "effectiveOrientation": 1
+    },
+    {
+      "drawingArea": {
+        "height": 148.0,
+        "padding": {
+          "bottom": 10.0,
+          "left": 10.0,
+          "right": 10.0,
+          "top": 10.0
+        },
+        "scalingMode": "fit-with-padding",
+        "units": "mm",
+        "width": 210.0
+      },
+      "geometryFile": "parrot-small.geometry.json",
+      "measurements": {
+        "endpointCount": 2400,
+        "engineName": "drawing-engine",
+        "geometryJsonBytes": 149027,
+        "packedEndpointBytes": 38400,
+        "responseVersion": "1.0",
+        "segmentCount": 1200,
+        "strokeCount": 12,
+        "warnings": [],
+        "workingImage": {
+          "canvasPixelsPerMm": 2.857142857142857,
+          "canvasRenderedPenWidthPx": 1.0,
+          "clipLeftPx": 29,
+          "clipTopPx": 29,
+          "heightPx": 423,
+          "importDpi": 150.0,
+          "pixelsPerMm": 2.857142857142857,
+          "plottableHeightPx": 365,
+          "plottableWidthPx": 542,
+          "plottingResolution": 1.0,
+          "rasterPolicy": "parity",
+          "renderedPenWidthPx": 1.0,
+          "rescaleMode": "normal-quality",
+          "scalingMode": "fit-with-padding",
+          "sourceHeightPx": 1954,
+          "sourceWidthPx": 2931,
+          "targetPenWidth": 0.35,
+          "widthPx": 600
+        }
+      },
+      "pens": [
+        {
+          "color": "#111111",
+          "id": "black",
+          "widthMm": 0.35
+        }
+      ],
+      "pfmId": "sketch-lines",
+      "plotCallElapsedMs": [
+        119.021,
+        119.077,
+        118.613,
+        118.782,
+        119.998
+      ],
+      "preprocessing": {
+        "brightness": 0,
+        "contrast": 0,
+        "invert": false
+      },
+      "raster": {
+        "importDpi": 150.0,
+        "policy": "parity",
+        "rescaleMode": "normal-quality",
+        "targetPenWidth": 0.35
+      },
+      "settings": {
+        "lineMaxLimit": 1200,
+        "maxLineLength": 120,
+        "minLineLength": 5,
+        "optimisePathOrder": false,
+        "plottingResolution": 1.0,
+        "randomSeed": 0
+      },
+      "source": "TestImages/Parrot.jpg",
+      "sourceHeightPx": 1954,
+      "sourceWidthPx": 2931,
+      "geometrySha256": "b7da55ea7990d1847e91ad13910bd9d12e0dfbf4cf557acaaf3613ad12309add",
+      "medianPlotCallElapsedMs": 119.021,
+      "sourceSha256": "ab4861f3e15935ef7c48edf7a07841a1c833b14630a15a066b6012ec0f000191",
+      "sourceExifOrientation": null,
+      "effectiveOrientation": 1
+    },
+    {
+      "drawingArea": {
+        "height": 420.0,
+        "padding": {
+          "bottom": 10.0,
+          "left": 10.0,
+          "right": 10.0,
+          "top": 10.0
+        },
+        "scalingMode": "fit-with-padding",
+        "units": "mm",
+        "width": 594.0
+      },
+      "geometryFile": "parrot-large.geometry.json",
+      "measurements": {
+        "endpointCount": 480000,
+        "engineName": "drawing-engine",
+        "geometryJsonBytes": 29575319,
+        "packedEndpointBytes": 7680000,
+        "responseVersion": "1.0",
+        "segmentCount": 240000,
+        "strokeCount": 2141,
+        "warnings": [],
+        "workingImage": {
+          "canvasPixelsPerMm": 5.0,
+          "canvasRenderedPenWidthPx": 1.0,
+          "clipLeftPx": 50,
+          "clipTopPx": 50,
+          "heightPx": 2100,
+          "importDpi": 150.0,
+          "pixelsPerMm": 5.0,
+          "plottableHeightPx": 2000,
+          "plottableWidthPx": 2870,
+          "plottingResolution": 1.0,
+          "rasterPolicy": "parity",
+          "renderedPenWidthPx": 1.0,
+          "rescaleMode": "normal-quality",
+          "scalingMode": "fit-with-padding",
+          "sourceHeightPx": 1954,
+          "sourceWidthPx": 2931,
+          "targetPenWidth": 0.2,
+          "widthPx": 2970
+        }
+      },
+      "pens": [
+        {
+          "color": "#111111",
+          "id": "black",
+          "widthMm": 0.2
+        }
+      ],
+      "pfmId": "sketch-lines",
+      "plotCallElapsedMs": [
+        4650.11,
+        4647.915,
+        4673.471,
+        4620.248,
+        4625.217
+      ],
+      "preprocessing": {
+        "brightness": 0,
+        "contrast": 0,
+        "invert": false
+      },
+      "raster": {
+        "importDpi": 150.0,
+        "policy": "parity",
+        "rescaleMode": "normal-quality",
+        "targetPenWidth": 0.2
+      },
+      "settings": {
+        "lineMaxLimit": 240000,
+        "maxLineLength": 120,
+        "minLineLength": 5,
+        "optimisePathOrder": false,
+        "plottingResolution": 1.0,
+        "randomSeed": 0
+      },
+      "source": "TestImages/Parrot.jpg",
+      "sourceHeightPx": 1954,
+      "sourceWidthPx": 2931,
+      "geometrySha256": "0da64f6814ba83083286cf3d63c4b5e3624784416fee2f1add562b5cf739ad6e",
+      "medianPlotCallElapsedMs": 4647.915,
+      "sourceSha256": "ab4861f3e15935ef7c48edf7a07841a1c833b14630a15a066b6012ec0f000191",
+      "sourceExifOrientation": null,
+      "effectiveOrientation": 1
+    }
+  ]
+}
