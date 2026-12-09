@@ -16,3 +16,8 @@ Prose-only change; no application build required.
 
 The portable-core architecture commit remains on codex/portable-core-guidance
 for separate review; the new branch policy resolves its recorded PR-target blocker.
+
+Follow-up: the user accepted the agent workflow recommendations. Added guidance
+for isolated concurrent worktrees, an early repeatable check entry point and macOS
+PR CI, final-diff/acceptance review, runtime evidence and lightweight administration.
+This change documents requirements; it does not implement CI or branch protection.

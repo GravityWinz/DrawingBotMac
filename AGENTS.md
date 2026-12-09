@@ -71,6 +71,36 @@ README.md. This is the required issue-driven, branch-first workflow:
 - Avoid unrelated changes, direct feature work on main, duplicate issue branches,
   and one giant commit when useful working checkpoints are practical.
 
+### Agent execution and verification
+
+Use a clear task → isolated feature branch → implement and verify → review
+against acceptance criteria → user acceptance → merge to `main` loop.
+
+- Keep tasks and PRs small and reviewable, with concrete acceptance criteria.
+  Use issues for meaningful implementation; scoped maintenance may be issue-free.
+  Post useful milestone updates rather than routine command logs.
+- Use a separate Git worktree and feature branch for each concurrent task/chat.
+  Never switch branches in another active task's working directory. Isolate build
+  outputs and runtime state when needed; parallel agents are optional.
+- Establish a documented, repeatable check entry point early. Run the formatting,
+  builds, and focused behavioral tests relevant to the change; add coverage for
+  contracts and regressions as behavior arrives. Avoid tests that only restate code.
+- Establish macOS PR CI early and require applicable automated checks before merge.
+  Keep local and CI check commands aligned. Until CI/required-check enforcement is
+  implemented, report that gap and local evidence explicitly; written policy is
+  not evidence that automation exists or passed.
+- Review the final diff against acceptance criteria and architecture boundaries
+  after implementation. Fix findings and rerun affected checks. An additional
+  agent review may help but does not replace behavioral evidence or user acceptance.
+- For UI, integration, persistence, and performance work, verify the relevant
+  running-app behavior and representative data, not just compilation. Record
+  commands, outcomes, and material limitations in the PR; distinguish untested
+  behavior from verified results and technical readiness from artistic approval.
+- Keep AGENTS.md concise and actionable; place detailed procedures in
+  docs/DEVELOPMENT_WORKFLOW.md and enforce critical checks through automation
+  where practical. Scale process to risk without adding approval stops for
+  routine authorized work. Explicit user acceptance remains required for merge.
+
 Until a GitHub remote exists, use `codex/<short-slug>` branches from local main,
 record scope/acceptance and progress locally, and commit verified work for review.
 Do not invent issue numbers or claim a PR was created. See the local-only process

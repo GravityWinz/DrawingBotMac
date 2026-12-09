@@ -42,6 +42,27 @@ Do not do feature work directly on main, bundle unrelated changes, create
 multiple branches for the same issue, or defer branch creation until after edits.
 Repo-maintenance work may be issue-free when appropriate; document that scope.
 
+## Agent verification loop
+
+Follow the agent execution checklist in AGENTS.md. A task is ready for review
+when its final diff satisfies the acceptance criteria and relevant verification
+has evidence. Use separate worktrees for concurrent tasks/chats; do not share a
+mutable checkout between active tasks or require parallel agents for routine work.
+
+Establish one documented check entry point and macOS PR CI early, then require
+applicable checks before merging. Align local and CI commands and add checks as
+Swift/Rust integration and persistence arrive. Until those tools and repository
+rules are implemented, state the gap explicitly and report available local checks;
+do not claim a check command, required status, or CI run exists without evidence.
+Documentation-only changes need link, consistency, and whitespace checks rather
+than an application rebuild. Runtime changes need the corresponding behavioral
+checks from the verification table below.
+
+Review the final diff against scope, architecture, and acceptance criteria, fix
+findings, and rerun affected checks. Review automation or a fresh agent pass can
+supplement this work; user acceptance still gates merging. Keep issue comments
+and PR descriptions focused on useful milestones, outcomes, evidence, and risks.
+
 ## Local-only bootstrap
 
 The repository now has an `origin` remote with default branch `main`; use the
