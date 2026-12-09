@@ -1,0 +1,21 @@
+[package]
+name = "drawingbot-native-bridge"
+version = "0.1.0"
+edition = "2024"
+
+[lib]
+crate-type = ["staticlib", "rlib"]
+
+[features]
+uniffi-probe = ["dep:uniffi"]
+
+[dependencies]
+drawing-engine = { path = "../DrawingBotV4/crates/drawing-engine" }
+image = { version = "0.24.9", default-features = false, features = ["jpeg", "png", "webp"] }
+serde_json = "1.0"
+uniffi = { version = "=0.33.0", features = ["cli"], optional = true }
+
+[[bin]]
+name = "bridge-bindgen"
+path = "src/bin/bindgen.rs"
+required-features = ["uniffi-probe"]

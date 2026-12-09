@@ -76,11 +76,14 @@ Run from the repository root and report actual results:
 The [native capability benchmark](docs/NATIVE_BENCHMARKS.md) documents the separate
 `scripts/measure-reference.sh` command for producing and measuring V4 fixtures.
 
-Current gaps: no Swift test target, local Rust crate/bridge, unified check script,
-CI workflow, or automated drawing/persistence checks exist yet. Add and document
-exact commands as these arrive; do not report planned checks as passing. Keep
-this inventory current when introducing verification tooling. The sibling V4
-crate is a reference, not proof of a tested native integration.
+- `scripts/check.sh` — run shell syntax checks and build the Swift app.
+- `scripts/check.sh /path/to/Mountain.jpg --compare` — also run Rust formatting,
+  Clippy, adapter unit tests, and both Swift-linked probes with the sibling
+  checkout available. See [bridge setup](docs/RUST_BRIDGE_AUDIT.md).
+
+The SwiftUI shell has no test target or automated app drawing/persistence checks
+yet. The private V4 source dependency requires an authorized checkout for bridge
+checks. Keep this inventory current when adding verification tooling.
 
 ## Source reference and Git workflow
 

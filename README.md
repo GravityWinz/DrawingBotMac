@@ -7,9 +7,9 @@ native redesign.
 
 ## Current state
 
-A minimal SwiftUI executable shell and prototype plan. Engine bindings, image
-import, drawing preview, cancellation, export, and project saving are not yet
-implemented. No third-party implementation or images have been copied.
+A minimal SwiftUI executable shell, a prototype plan, and a development bridge
+probe that calls Sketch Lines from Swift. Image import, drawing preview, app
+generation and cancellation, export, and project saving are planned. No third-party implementation or images have been copied.
 
 ## Build and run
 
@@ -29,10 +29,11 @@ No Docker, database, or Python runtime is required for the shell.
 See [the prototype plan](docs/PROTOTYPE_PLAN.md) and
 [the recorded engine baseline](docs/engine-reference.json).
 
-Initial engine reuse should use the sibling Rust crate through a Cargo path
-dependency when a bridge is added. No engine dependency is wired into this shell.
-The crate currently includes web-service dependencies; evaluate that coupling
-before choosing a production interface. Do not refactor V4 as part of setup.
+The SwiftUI shell builds independently. The development bridge probe builds
+the sibling Rust library through a relative Cargo path dependency, and links it
+into a standalone Swift executable. It runs locally without an API process.
+See [bridge build and comparison](docs/RUST_BRIDGE_AUDIT.md) for prerequisites,
+checkout overrides, and limitations.
 
 Refresh the reference record before any comparison (including working-tree hash):
 
