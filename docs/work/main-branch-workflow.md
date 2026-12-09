@@ -21,3 +21,8 @@ Follow-up: the user accepted the agent workflow recommendations. Added guidance
 for isolated concurrent worktrees, an early repeatable check entry point and macOS
 PR CI, final-diff/acceptance review, runtime evidence and lightweight administration.
 This change documents requirements; it does not implement CI or branch protection.
+
+Follow-up: added user-approved drawing/document safeguards and an inventory of
+available verification commands and missing tooling to AGENTS.md. Guidance covers
+coordinate transforms, original/derived geometry, bounded memory/preview queues,
+untrusted file validation, portable-core tests, and separate artistic acceptance.

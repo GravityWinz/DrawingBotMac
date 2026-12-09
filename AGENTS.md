@@ -39,6 +39,46 @@ technical readiness. See docs/PROTOTYPE_PLAN.md.
 - Document setup and usage here; no machine-specific source paths in application code.
 - Review third-party licenses before copying or distributing source/assets.
 
+## Drawing and document safeguards
+
+- Keep authoritative geometry independent of screen pixels. Define image, physical
+  paper, and viewport coordinate spaces and explicit transforms between them.
+  Test orientation, margins, scaling, and coordinate round trips.
+- Preserve accepted original geometry. Clipping, simplification, sorting, and
+  stroke reversal create separate derived results with recorded operations;
+  never silently overwrite the original or change export/plotting semantics.
+- Bound image decoding, geometry batches, queued preview/progress updates, and
+  retained results. Define backpressure and cancellation cleanup. Measure large
+  inputs and repeated run/cancel cycles for memory growth, not only single runs.
+- Treat images and project files as untrusted input. Validate format versions,
+  sizes/counts, finite numeric values, and geometry references before allocation
+  or use. Confine package paths to the document, including symlink resolution;
+  reject malformed data without damaging an existing valid project.
+- Keep portable Rust behavior testable without SwiftUI/AppKit or a running Mac UI.
+  Add Windows/Linux core CI when portable Rust code arrives, alongside macOS
+  integration checks; do not claim portability until those platforms are verified.
+- Passing engineering checks and receiving merge approval do not establish
+  artistic acceptance. Record user visual judgment separately; use physical plots
+  when required by the artistic evaluation gate.
+
+## Current verification commands
+
+Run from the repository root and report actual results:
+
+- `swift build` — build the current Swift executable shell.
+- `swift run DrawingBotMac` — launch for manual native UI checks; launching alone
+  does not verify interactions or drawing behavior.
+- `git diff --check` — check uncommitted diff whitespace. For committed PR changes,
+  use `git diff --check origin/main...HEAD` after fetching the base.
+- Check local documentation links and consistency for prose-only changes; an
+  application rebuild is not required for documentation alone.
+
+Current gaps: no Swift test target, local Rust crate/bridge, unified check script,
+CI workflow, or automated drawing/persistence checks exist yet. Add and document
+exact commands as these arrive; do not report planned checks as passing. Keep
+this inventory current when introducing verification tooling. The sibling V4
+crate is a reference, not proof of a tested native integration.
+
 ## Source reference and Git workflow
 
 Use a sibling DrawingBotV4 checkout for initial Rust reuse via a relative Cargo
