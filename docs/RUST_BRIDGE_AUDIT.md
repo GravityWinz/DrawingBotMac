@@ -1,9 +1,8 @@
 # Swift/Rust bridge audit
 
 [Issue #4](https://github.com/GravityWinz/DrawingBotMac/issues/4) compares a narrow
-C interface and UniFFI using the same Sketch Lines call from Swift. This is
-the source and dependency inventory. Binding selection and macOS Swift linkage
-are pending the experiments.
+C interface and UniFFI using the same Sketch Lines call from Swift. Both passed
+the local macOS linkage check. Use the narrow C interface for the first slice.
 
 ## Sibling reference
 
@@ -62,11 +61,66 @@ cargo metadata --locked --format-version 1 \
   --manifest-path /path/to/reference-fixtures/build/Cargo.toml
 ```
 
-## Comparison criteria
+## Reproduce the bridge comparison
 
-Build each prototype using a Cargo path dependency on the sibling engine.
-Call the same method with the same source and compare grouped geometry and a
-failed source-open request. Record the build steps, binding code, static library
-size, Swift ownership of result storage, and whether bounded batch transfer is
-practical. Distinguish what the Swift binding proves from the cooperative
-cancellation support the engine still needs.
+Use macOS, Swift 6, and Rust with `cargo`, `rustfmt`, and `clippy` on PATH.
+The probe uses the local Mountain JPEG because the large profile stresses
+multi-batch transfer. From the project root, run the default C check or append
+`--compare` to also build and run UniFFI 0.33.0.
+
+```sh
+scripts/check.sh ../DrawingBotV4/TestImages/Mountain.jpg
+scripts/check.sh ../DrawingBotV4/TestImages/Mountain.jpg --compare
+```
+
+For an isolated native worktree or a reference checkout in another directory,
+set `DRAWINGBOT_V4_CHECKOUT` to that checkout. The script stages a relative Cargo
+path dependency under `.build/rust-bridge` and keeps build products and a
+reference fingerprint there. To verify a clean build or switch references, set
+`DRAWINGBOT_BRIDGE_BUILD_DIR` to a fresh path whose parent exists. The script
+reads the reference in place. It exits with an actionable error for a missing
+checkout or a build directory inside V4.
+
+The C executable links the Rust static library using the checked-in header
+and Clang module map. The comparison build uses UniFFI proc macros and generates
+the Swift and C bindings from the static library before Swift compilation.
+Generated bindings stay in the build directory. [UniFFI Swift generator guide](https://mozilla.github.io/uniffi-rs/next/swift/uniffi-bindgen-swift.html)
+
+## Results and choice
+
+On Apple M5 Pro, macOS 26.6.2, Swift 6.4 and Rust 1.100.1, both debug adapter
+tests and release Swift probes passed. Each probe verified the missing-source
+and invalid-line-limit errors and ran Sketch Lines twice. Both bindings
+returned 2,133 grouped strokes and 240,000 segments in 59 data batches.
+A SHA-256 over binary64 endpoints, stroke indices, and segment offsets matched
+between bindings and against a separately serialized Rust fixture. The
+comparison is an endpoint/order check, with no image or export equivalence
+claim.
+
+| Release artifact | C | UniFFI 0.33.0 |
+| --- | ---: | ---: |
+| Rust static archive | 23,566,824 bytes | 53,416,504 bytes |
+| Linked Swift executable | 4,169,576 bytes | 4,401,344 bytes |
+
+The narrow C bridge uses a Rust-owned handle and one reusable 4,096-record
+buffer allocated by Swift. Rust writes directly into the buffer. One record
+is 40 bytes, including two indices. The largest fill writes 163,840 bytes.
+The Mountain run copied 9,600,000 bytes of records, plus call outputs. Swift
+releases the handle at stream teardown, including when a read throws. Capacity
+errors clear the reported count and leave the cursor in place. The focused
+Rust tests exercise invalid open outputs, invalid capacity, group boundaries,
+partial final batches and repeated end-of-stream calls.
+
+UniFFI provides generated ownership and typed error lifting. Its tested
+sequence API builds a Rust vector, serializes the batch, then lifts it into
+a Swift array. The C option fits this geometry transfer and removes a binding
+generation step from the normal path. Keep the optional UniFFI experiment for
+reproduction. Reconsider if the bridge expands into many richer types.
+
+The SwiftUI app is still a separately built shell. The probe fixes the paper,
+single pen and settings profile, validates local source size and dimensions,
+and exercises a synchronous path-based call on developer fixtures. Full v1
+stroke IDs, run provenance, immutable image staging, EXIF normalization,
+generation progress and cooperative cancellation need the app integration.
+V4 retains a complete result in memory before the first pull. No native
+memory, cancellation, or preview benchmark result follows from these runs.

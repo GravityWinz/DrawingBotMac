@@ -1,0 +1,4 @@
+module DrawingBotBridge {
+    header "DrawingBotBridge.h"
+    export *
+}
