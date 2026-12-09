@@ -5,14 +5,23 @@ This carries forward the development practices from DrawingBotV4's AGENTS.md
 knowledge vault) and README.md (Development workflow). Runtime verification is
 adapted to the native project. AGENTS.md is the agent-facing entry point.
 
+## Branch model
+
+`main` is the sole long-lived integration branch. Develop changes on short-lived
+feature branches created from current `main`, then merge accepted PRs back into
+`main`. Do not use a separate `develop` branch or treat `master` as an alternative
+integration target. Keep `main` buildable; do not do development directly on it.
+Use `codex/issue-<number>-<short-slug>` for issue work and `codex/<short-slug>`
+for scoped maintenance that does not need an issue.
+
 ## Normal issue-to-merge flow
 
 1. Start from a GitHub issue whenever practical. Read its scope and acceptance
    target before implementation; clarify contradictions before dependent work.
-2. Preserve existing local changes. Fetch and update local `master` from
-   `origin/master` when available; do not reset or discard unrelated work.
-3. Create `codex/issue-<number>-<short-slug>` from current master before editing.
-   Reuse a branch already assigned to that issue. If stale, sync with master
+2. Preserve existing local changes. Fetch and update local `main` from
+   `origin/main` when available; do not reset or discard unrelated work.
+3. Create `codex/issue-<number>-<short-slug>` from current main before editing.
+   Reuse a branch already assigned to that issue. If stale, sync with main
    before continuing, preserving its work.
 4. Move the issue from Todo to In Progress using existing repository/project
    conventions. Add a concise comment identifying the branch and intended slice.
@@ -20,7 +29,7 @@ adapted to the native project. AGENTS.md is the agent-facing entry point.
    meaningful milestone comments: important decisions, artifact delivery, checks,
    PR creation, and merge. Routine command logs do not need issue comments.
 6. Run checks appropriate to the change and record results and limitations.
-7. Open a draft PR targeting `master` after checks pass. An earlier draft requires
+7. Open a draft PR targeting `main` after checks pass. An earlier draft requires
    a user request. Prefer an issue reference in the title and `Closes #<number>`
    in the body when resolving it. Include what changed, why, verification, and
    material risks. Use one issue per PR unless combining work is explicitly approved.
@@ -29,18 +38,40 @@ adapted to the native project. AGENTS.md is the agent-facing entry point.
 9. Merge only after explicit user acceptance or instruction; prefer squash merge.
    Then mark the issue Done, verify closure, and record merge/completion progress.
 
-Do not do feature work directly on master, bundle unrelated changes, create
+Do not do feature work directly on main, bundle unrelated changes, create
 multiple branches for the same issue, or defer branch creation until after edits.
 Repo-maintenance work may be issue-free when appropriate; document that scope.
 
+## Agent verification loop
+
+Follow the agent execution checklist in AGENTS.md. A task is ready for review
+when its final diff satisfies the acceptance criteria and relevant verification
+has evidence. Use separate worktrees for concurrent tasks/chats; do not share a
+mutable checkout between active tasks or require parallel agents for routine work.
+
+Establish one documented check entry point and macOS PR CI early, then require
+applicable checks before merging. Align local and CI commands and add checks as
+Swift/Rust integration and persistence arrive. Until those tools and repository
+rules are implemented, state the gap explicitly and report available local checks;
+do not claim a check command, required status, or CI run exists without evidence.
+Documentation-only changes need link, consistency, and whitespace checks rather
+than an application rebuild. Runtime changes need the corresponding behavioral
+checks from the verification table below.
+
+Review the final diff against scope, architecture, and acceptance criteria, fix
+findings, and rerun affected checks. Review automation or a fresh agent pass can
+supplement this work; user acceptance still gates merging. Keep issue comments
+and PR descriptions focused on useful milestones, outcomes, evidence, and risks.
+
 ## Local-only bootstrap
 
-There is currently no GitHub remote. Missing remote infrastructure must not stop
-useful local work or lead to invented issue/PR references:
+The repository now has an `origin` remote with default branch `main`; use the
+normal PR flow above. The following fallback applies only when working without
+a remote. Missing infrastructure must not lead to invented issue/PR references:
 
 - Read the user's request and record scope and acceptance in a small work note
   under docs/work/. Use Todo, In Progress, and In Review there as applicable.
-- Branch from local `master` as `codex/<short-slug>`; reuse matching branches.
+- Branch from local `main` as `codex/<short-slug>`; reuse matching branches.
 - Make meaningful commits, verify, and report the branch/commit for local review.
 - Leave work In Review until explicitly accepted. Squash merge only after acceptance,
   then mark the local work Done. Do not claim GitHub review or issue closure.

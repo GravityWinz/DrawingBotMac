@@ -48,9 +48,9 @@ It records provenance and does not pin or modify the external checkout.
 ## Development workflow
 
 Follow [AGENTS.md](AGENTS.md) and [the development workflow](docs/DEVELOPMENT_WORKFLOW.md):
-issue-driven work, branches from current `master`, reusable `codex/issue-<number>-<slug>`
+issue-driven work, branches from current `main`, reusable `codex/issue-<number>-<slug>`
 branches, meaningful commits, progress updates, native verification, and draft PRs
-back to `master`. Prefer squash merge and require explicit acceptance before merging.
+back to `main`. Prefer squash merge and require explicit acceptance before merging.
 Until a remote exists, use the documented local work-note and branch process.
 
 ## Knowledge and decisions
