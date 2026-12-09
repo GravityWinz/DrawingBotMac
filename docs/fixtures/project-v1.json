@@ -1,0 +1,112 @@
+{
+  "projectVersion": 1,
+  "accepted": {
+    "runId": "7de449b5-7eb7-4eb3-87bb-814bbbf944bf",
+    "input": {
+      "contractVersion": 1,
+      "source": {
+        "mediaType": "image/png",
+        "widthPx": 4,
+        "heightPx": 2,
+        "orientation": 1,
+        "sha256": "aab85606b22811b7571c1d0e00345f48082e5f57321653b7308a81652f8249ac",
+        "bytesBase64": "iVBORw0KGgoAAAANSUhEUgAAAAQAAAACCAIAAADwyuo0AAAAGElEQVR4nGNgYGAIDQ1dtWrV////GZA5AH2cC/VGUpuqAAAAAElFTkSuQmCC"
+      },
+      "paper": {
+        "widthMm": 100.0,
+        "heightMm": 80.0,
+        "marginsMm": {
+          "top": 8.0,
+          "right": 6.0,
+          "bottom": 12.0,
+          "left": 10.0
+        }
+      },
+      "generator": {
+        "id": "fixture-lines",
+        "version": "1",
+        "settingsSchemaVersion": 1
+      },
+      "preset": {
+        "id": "example",
+        "version": "1"
+      },
+      "settings": {},
+      "seed": -9007199254740991,
+      "pens": [
+        {
+          "id": "gray",
+          "color": "#A0A0A0",
+          "widthMm": 0.35
+        },
+        {
+          "id": "black",
+          "color": "#111111",
+          "widthMm": 0.5
+        }
+      ]
+    },
+    "engineProvenance": {
+      "referenceCommit": "1111111111111111111111111111111111111111",
+      "dirty": false
+    },
+    "workingRaster": {
+      "widthPx": 101,
+      "heightPx": 81,
+      "clipRectPx": {
+        "x": 10,
+        "y": 8,
+        "width": 84,
+        "height": 60
+      },
+      "imageRectPx": {
+        "x": 10,
+        "y": 17,
+        "width": 84,
+        "height": 42
+      }
+    },
+    "strokes": [
+      {
+        "id": "stroke-1",
+        "penId": "black",
+        "groupId": "example-group",
+        "provenance": {
+          "sourcePathId": "example-path-1",
+          "assignment": "fixture"
+        },
+        "segments": [
+          [
+            12.25,
+            21.0,
+            23.000000000000004,
+            24.5
+          ],
+          [
+            25.0,
+            25.0,
+            30.0,
+            29.0
+          ]
+        ]
+      },
+      {
+        "id": "stroke-2",
+        "penId": "gray",
+        "groupId": "example-group",
+        "provenance": {
+          "sourcePathId": "example-path-2",
+          "assignment": "fixture"
+        },
+        "segments": [
+          [
+            15.0,
+            20.0,
+            17.0,
+            21.5
+          ]
+        ]
+      }
+    ]
+  }
+}

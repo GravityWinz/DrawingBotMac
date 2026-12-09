@@ -12,7 +12,8 @@ Use one existing Rust method. Establish the Swift/Rust build and launch path,
 typed input/output, batched geometry, memory ownership, progress, and cancellation.
 Then support opening an image, rendering real strokes, SVG export, and basic
 save/reopen. Store source, settings, seed, generator/preset versions, dimensions,
-pens, and accepted geometry. The present shell implements none of these yet.
+pens, and accepted geometry. See the proposed [native v1 contract](NATIVE_CONTRACT_V1.md)
+for the boundary and fixtures. The present shell implements none of these yet.
 
 Measure representative drawing sizes: stroke/point counts, transfer bytes,
 generation time, cancellation latency, memory, and pan/zoom responsiveness. Record
