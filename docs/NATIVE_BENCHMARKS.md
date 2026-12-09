@@ -60,3 +60,55 @@ fingerprints between repetitions.
 
 These targets measure technical capability. Artistic review and physical plots
 have their own acceptance gate.
+
+## Reproduce the reference fixtures
+
+Run on macOS with Git, Swift, and a Rust toolchain on PATH. Use the reference
+inputs listed in the [fixture manifest](fixtures/native-reference-measurements.json)
+to reproduce the baseline. Pass an output directory that does not yet exist.
+
+```sh
+scripts/measure-reference.sh /path/to/DrawingBotV4 /path/to/new-output-directory
+```
+
+The script builds a release Cargo example using the reference crate's manifest
+and lockfile in the output directory. It calls `drawing_engine::plot` directly.
+The reference checkout is read in place and the build cache is local to the
+output directory. The app and its runtime dependencies are unaffected.
+
+For each case, retain the first timed run's grouped V4 paths in
+`<image>-<profile>.geometry.json`. Empty placeholder paths are omitted; path
+order and coordinates are preserved. Each of the four subsequent timed runs
+must produce byte-identical grouped geometry. These local files are input
+for the preview issue. Apply the single black pen from the fixture settings
+when reading the grouped geometry. The underlying V4 result's timing ends
+when `plot` returns. It includes decode, raster preparation, generation and V4
+result assembly. It excludes geometry serialization, fixture comparison,
+Cargo build and app work.
+
+The output directory includes source image metadata, source and engine
+fingerprints, host/toolchain details, reference Git status, and the reference
+engine diff. Keep the reference photos and generated geometry local. The
+repository stores hashes, settings, and metrics. Reproductions on another
+host should report new timings and investigate any hash difference before
+substituting the geometry as a fixture.
+
+## Baseline coverage
+
+Both large cases reached 240,000 segments, or 480,000 endpoint records and
+7,680,000 bytes of packed coordinates per result. The two controls reached
+1,200 segments each. See the manifest for exact path counts, recorded timings,
+dataset hashes and JSON sizes. Packed coordinate sizes are calculated from
+measured segment counts. The JSON sizes are measured on disk. Neither is an
+actual Swift/Rust transfer measurement.
+
+The sibling checkout also tracks `TestImages/Moon.jpg`, used in its
+`docs/SKETCH_LINES_PARITY_FIXTURES.md` for larger-paper behavior. It is available
+for a later lunar case. A portrait and a dedicated fine-texture or
+delicate-highlight source from the redesign proposal are still unselected.
+No rights to redistribute these photographs were established here.
+
+App navigation, physical footprint, cancellation latency, actual transfer
+bytes, SVG, and persistence are pending their corresponding native issues.
+The reference measurements validate the size and repeatability of the fixture
+workload. The native acceptance thresholds above have no pass/fail result yet.
