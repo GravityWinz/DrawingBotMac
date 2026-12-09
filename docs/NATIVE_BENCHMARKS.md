@@ -108,7 +108,34 @@ for a later lunar case. A portrait and a dedicated fine-texture or
 delicate-highlight source from the redesign proposal are still unselected.
 No rights to redistribute these photographs were established here.
 
-App navigation, physical footprint, cancellation latency, actual transfer
-bytes, SVG, and persistence are pending their corresponding native issues.
 The reference measurements validate the size and repeatability of the fixture
-workload. The native acceptance thresholds above have no pass/fail result yet.
+workload. Full native cancellation, transfer, SVG and persistence checks are
+pending their corresponding integration issues.
+
+## Initial native preview evidence
+
+[Issue #5](https://github.com/GravityWinz/DrawingBotMac/issues/5) uses a single
+SwiftUI Canvas with prebuilt paper-space path batches. It applies the measured
+pen width and color, draws batches in fixture order, and skips batches outside
+the viewport. The app loads and validates fixture paths off the main thread.
+It preserves path boundaries and uses the effective V4 fit for the optional
+source overlay.
+
+Swift 6.4 debug and release builds passed on the Apple M5 Pro, macOS 26.6.2.
+The running app opened and rendered Mountain and Parrot, each with 240,000
+segments. A native interaction check verified Mountain zoom, drag, fit-to-page,
+and alignment of the source overlay. The fixture reader checks also cover an
+empty drawing, out-of-paper coordinates, and inconsistent or excessive counts.
+
+A release Mountain preview smoke check recorded the process's physical footprint
+with `vmmap -summary <pid>` before opening and after loading the drawing. The
+process was at 24.5 MiB warmed idle and 253.4 MiB after loading, with a recorded
+peak of 430.9 MiB, approximately 406.4 MiB above idle. This is one preview-only
+observation with the default window size. The 768 MiB target covers the full
+generation, preview, and export workload under the prescribed repetitions.
+
+Presented-frame intervals for sustained pan and zoom remain unmeasured.
+`xcrun --find xctrace` reported that the tool is unavailable in the installed
+Command Line Tools. Keep that threshold open until a full Instruments run is
+recorded. The visual smoke check establishes functional navigation without a
+frame timing result.
