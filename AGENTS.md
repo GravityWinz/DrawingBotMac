@@ -80,6 +80,9 @@ The [native capability benchmark](docs/NATIVE_BENCHMARKS.md) documents the separ
   the preview fixture reader with synthetic inputs.
 - `scripts/check-preview-fixture.sh /path/to/fixture-output` — also load and
   validate both measured large-drawing fixtures.
+- `scripts/measure-preview.sh /path/to/drawing.geometry.json /path/to/new-output`
+  — capture a release navigation replay with Instruments. See the
+  [benchmark procedure](docs/NATIVE_BENCHMARKS.md) for the trace summary.
 - `scripts/check.sh /path/to/Mountain.jpg --compare` — also run Rust formatting,
   Clippy, adapter unit tests, and both Swift-linked probes with the sibling
   checkout available. See [bridge setup](docs/RUST_BRIDGE_AUDIT.md).

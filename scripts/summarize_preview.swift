@@ -29,10 +29,10 @@ guard CommandLine.arguments.count == 2 else {
 let output = URL(filePath: CommandLine.arguments[1])
 let signposts = try rows(in: output.appending(path: "signposts.xml"))
     .filter { $0.count > 11 && $0[6] == "Preview Navigation" && $0[9] == "DrawingBotMac" }
-guard signposts.count == 12 else {
-    throw BenchmarkError("Expected six complete navigation intervals.")
+guard signposts.count == 12 || signposts.count == 2 else {
+    throw BenchmarkError("Expected six complete navigation intervals or a single pilot interval.")
 }
-let intervals: [Range<UInt64>] = try (0..<6).map { run in
+let intervals: [Range<UInt64>] = try (0..<(signposts.count / 2)).map { run in
     let begin = signposts[2 * run]
     let end = signposts[2 * run + 1]
     guard begin[3] == "Begin", end[3] == "End", begin[5] == end[5],
@@ -41,17 +41,34 @@ let intervals: [Range<UInt64>] = try (0..<6).map { run in
     return first..<last
 }
 
+var swaps: [UInt32: Set<UInt64>] = [:]
+var swapDisplayNames: Set<String> = []
+for row in try rows(in: output.appending(path: "swaps.xml")) {
+    if row.count >= 6, let id = row[5].flatMap(UInt32.init), let timestamp = row[0].flatMap(UInt64.init) {
+        swaps[id, default: []].insert(timestamp)
+        if let name = row[2] { swapDisplayNames.insert(name) }
+    }
+}
+
 var displays: [UInt32: Set<UInt64>] = [:]
+var lifetimeCounts: [UInt32: Int] = [:]
 for frame in try rows(in: output.appending(path: "frames.xml")) {
     guard frame.count >= 6, let display = frame[2].flatMap(UInt32.init), display != .max,
-          let seed = frame[5].flatMap(UInt32.init), seed != .max,
+          let seed = frame[5].flatMap(UInt32.init), seed != .max, let swapID = frame[4].flatMap(UInt32.init),
           let start = frame[0].flatMap(UInt64.init), let duration = frame[1].flatMap(UInt64.init)
     else { continue }
     // Some Xcode exports encode pre-origin starts as unsigned values. The sum
     // wraps into trace-relative nanoseconds at the end of the frame lifetime.
     let present = start &+ duration
-    if intervals.contains(where: { $0.contains(present) }) {
-        displays[display, default: []].insert(present)
+    guard intervals.contains(where: { $0.contains(present) }) else { continue }
+    lifetimeCounts[display, default: 0] += 1
+    if let times = swaps[swapID] {
+        for time in times {
+            let distance = max(time, present) - min(time, present)
+            if distance <= 1_000 && intervals.contains(where: { $0.contains(time) }) {
+                displays[display, default: []].insert(time)
+            }
+        }
     }
 }
 
@@ -59,8 +76,17 @@ let rankings = displays.sorted { $0.value.count > $1.value.count }
 guard let (display, presented) = rankings.first, presented.count > 6,
       rankings.dropFirst().allSatisfy({ $0.value.count * 4 < presented.count })
 else { throw BenchmarkError("Could not isolate the app's active display in the frame lifetimes.") }
+guard presented.count >= (lifetimeCounts[display, default: 0] * 99) / 100 else {
+    throw BenchmarkError("Fewer than 99% of the selected frame lifetimes matched a display swap.")
+}
 
 print("App frame-lifetime display \(display); candidates \(rankings.map { "\($0.key):\($0.value.count)" }.joined(separator: ", "))")
+let footprintLog = try String(contentsOf: output.appending(path: "footprint.log"), encoding: .utf8)
+if let displayLine = footprintLog.split(separator: "\n").first(where: { $0.hasPrefix("display=") }) {
+    print("Benchmark window \(displayLine)")
+}
+print("Display Swap labels \(swapDisplayNames.sorted().joined(separator: ", "))")
+print("Verify the swap labels correspond to the benchmark window before comparing these intervals with the target.")
 print("Run | Frames | p95 (ms) | Maximum (ms)")
 for (run, interval) in intervals.enumerated() {
     let frames = presented.filter { interval.contains($0) }.sorted()

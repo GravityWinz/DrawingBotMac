@@ -115,11 +115,12 @@ pending their corresponding integration issues.
 ## Initial native preview evidence
 
 [Issue #5](https://github.com/GravityWinz/DrawingBotMac/issues/5) uses a single
-SwiftUI Canvas with prebuilt paper-space path batches. It applies the measured
-pen width and color, draws batches in fixture order, and skips batches outside
-the viewport. The app loads and validates fixture paths off the main thread.
-It preserves path boundaries and uses the effective V4 fit for the optional
-source overlay.
+SwiftUI Canvas. The app loads and validates fixture paths off the main thread
+and renders them in fixture order into a transparent, display-only stroke layer
+with a 4096-pixel maximum side. It applies the measured pen width and color and
+preserves path boundaries and the physical drawing model. Pan and zoom
+transform the layer without re-stroking the paths. The optional source overlay
+uses the effective V4 fit. Zoom beyond the cache resolution magnifies pixels.
 
 Swift 6.4 debug and release builds passed on the Apple M5 Pro, macOS 26.6.2.
 The running app opened and rendered Mountain and Parrot, each with 240,000
@@ -134,8 +135,69 @@ peak of 430.9 MiB, approximately 406.4 MiB above idle. This is one preview-only
 observation with the default window size. The 768 MiB target covers the full
 generation, preview, and export workload under the prescribed repetitions.
 
-Presented-frame intervals for sustained pan and zoom remain unmeasured.
-`xcrun --find xctrace` reported that the tool is unavailable in the installed
-Command Line Tools. Keep that threshold open until a full Instruments run is
-recorded. The visual smoke check establishes functional navigation without a
-frame timing result.
+## Presented-frame navigation measurement
+
+Use full Xcode for Instruments. The release harness opens a visible 1440 × 900
+viewport on a 60 Hz display, loads one fixture, and applies the same pan and
+zoom transforms as the app. It replays the 20-second sequence six times. The
+first replay is a warm-up. The harness reports physical footprint and peak from
+the kernel's task accounting. The source overlay is off for these runs.
+
+```sh
+scripts/measure-preview.sh /path/to/fixture-output/mountain-large.geometry.json /path/to/new-trace-output
+swift scripts/summarize_preview.swift /path/to/new-trace-output
+```
+
+The summary isolates the app-targeted Core Animation frame lifetimes on the
+active display and joins them to display swaps by swap ID. It excludes
+system-only rows, checks the timestamps agree, and includes both ends of each
+signposted interval in the gap calculation. The reported p95 uses nearest
+rank. Captures and source geometry stay local. The benchmark measures
+viewport-state replay. The native interaction checks exercise the actual
+gestures and toolbar controls.
+
+### Results on the reference Mac
+
+The release replay ran both large fixtures on an Apple M5 Pro with macOS
+26.6.2 (25G83), Swift 6.4.2, and Instruments 27.2 (27B52). The regenerated
+Mountain and Parrot geometry hashes match the fixture manifest and the V4
+reference commit remains `4d04aab9dcdbdb14f10d220d49ca2fee092cf735`. The
+reference crate worktree was dirty, with the same recorded engine fingerprint.
+The 1440 × 900 benchmark window was visible on the 60 Hz external display.
+
+| Fixture | Strokes | Segments | Warm idle | Peak preview | Peak above idle |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Mountain | 2,133 | 240,000 | 17.0 MiB | 484.8 MiB | 467.8 MiB |
+| Parrot | 2,141 | 240,000 | 17.0 MiB | 446.3 MiB | 429.2 MiB |
+
+The preview-only footprints were within the 768 MiB headroom target. The
+complete generation, preview, and export workload remains a separate check.
+
+Core Animation transaction completion intervals from the app process are
+below. They measure submission cadence through Core Animation. A commit can
+complete before its content is presented.
+
+| Run | Mountain p95 / max (ms) | Parrot p95 / max (ms) |
+| --- | ---: | ---: |
+| Warm-up | 18.55 / 38.17 | 18.65 / 22.33 |
+| 1 | 18.60 / 44.10 | 18.67 / 21.62 |
+| 2 | 18.69 / 49.25 | 18.68 / 27.69 |
+| 3 | 18.96 / 26.51 | 17.40 / 27.59 |
+| 4 | 18.89 / 32.04 | 18.51 / 30.67 |
+| 5 | 18.87 / 28.54 | 18.73 / 44.40 |
+
+**Presented-frame threshold remains unverified.** Instruments associated the
+app-targeted frame lifetimes with Display Swap rows labeled Built-In Display,
+while the replay window was on the external 60 Hz display. A swap ID and
+timestamp match ties an event to the trace, but does not establish that the
+trace observed the intended display. The export also showed multi-second swap
+gaps during sustained app commits. An exploratory 120 Hz replay on the built-in
+panel showed gaps as well. This capture setup cannot distinguish actual
+presentation stalls from missing display events. Use a 60 Hz display whose
+swap events Instruments can attribute to the benchmark window for the
+threshold comparison.
+
+A direct-vector replay also reported complex render-server work on opening
+Mountain. The stroke cache moves repeated vector stroking out of navigation.
+The separate app cadence and physical footprint results provide baselines for
+the next profiling run.
