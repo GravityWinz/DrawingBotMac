@@ -1,9 +1,6 @@
 import SwiftUI
 import UniformTypeIdentifiers
 
-// Refer to the property wrapper explicitly on toolchains without SwiftUI macros.
-typealias ViewState<Value> = SwiftUI.State<Value>
-
 @main
 struct DrawingBotMacApp: App {
     var body: some Scene {

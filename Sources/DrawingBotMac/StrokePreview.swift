@@ -1,40 +1,56 @@
 import ImageIO
 import SwiftUI
 
+// Refer to the property wrapper explicitly on toolchains without SwiftUI macros.
+typealias ViewState<Value> = SwiftUI.State<Value>
+
 /// Immutable paper-space geometry for the drawing surface.
 struct StrokePreview: Sendable {
-    struct Batch: Sendable {
-        let path: Path
-        let paperBounds: CGRect
-
-        init(path: Path, penWidth: Double) {
-            self.path = path
-            self.paperBounds = path.boundingRect.insetBy(dx: -penWidth, dy: -penWidth)
-        }
-    }
-
     let fixture: PreviewFixture
-    let batches: [Batch]
-    let penColor: Color
+    let strokeLayer: CGImage?
+    let layerBounds: CGRect
 
     init(fixture: PreviewFixture) throws {
         self.fixture = fixture
+        let pen = fixture.pen.widthMm
+        // Include the round caps at the paper edges. This bitmap is display-only.
+        layerBounds = CGRect(x: 0, y: 0, width: fixture.paper.width, height: fixture.paper.height)
+            .insetBy(dx: -pen / 2, dy: -pen / 2)
+        guard fixture.segmentCount > 0 else {
+            strokeLayer = nil
+            return
+        }
+
+        let bounds = layerBounds
+        let longestSide = 4096.0
+        let density = longestSide / max(bounds.width, bounds.height)
+        let width = max(1, Int((bounds.width * density).rounded()))
+        let height = max(1, Int((bounds.height * density).rounded()))
+        guard let space = CGColorSpace(name: CGColorSpace.sRGB),
+              let context = CGContext(
+                  data: nil, width: width, height: height, bitsPerComponent: 8,
+                  bytesPerRow: 0, space: space, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+              )
+        else { throw PreviewError.strokeLayer }
         let hex = UInt32(fixture.pen.color.dropFirst(), radix: 16) ?? 0
-        penColor = Color(
-            .sRGB,
+        context.translateBy(x: 0, y: Double(height))
+        context.scaleBy(x: Double(width) / bounds.width, y: -Double(height) / bounds.height)
+        context.translateBy(x: -bounds.minX, y: -bounds.minY)
+        context.setStrokeColor(
             red: Double((hex >> 16) & 0xff) / 255,
             green: Double((hex >> 8) & 0xff) / 255,
-            blue: Double(hex & 0xff) / 255
+            blue: Double(hex & 0xff) / 255,
+            alpha: 1
         )
+        context.setLineWidth(pen)
+        context.setLineCap(.round)
+        context.setLineJoin(.round)
 
-        var batch = Path()
         var count = 0
-        var batches: [Batch] = []
         for stroke in fixture.strokes {
             try Task.checkCancellation()
             if count > 0, count + stroke.segments.count > 4096 {
-                batches.append(Batch(path: batch, penWidth: fixture.pen.widthMm))
-                batch = Path()
+                context.strokePath()
                 count = 0
             }
             var previous: CGPoint?
@@ -42,15 +58,22 @@ struct StrokePreview: Sendable {
                 let start = CGPoint(x: segment.x1, y: segment.y1)
                 let end = CGPoint(x: segment.x2, y: segment.y2)
                 if start != previous {
-                    batch.move(to: start)
+                    context.move(to: start)
                 }
-                batch.addLine(to: end)
+                context.addLine(to: end)
                 previous = end
             }
             count += stroke.segments.count
         }
-        if count > 0 { batches.append(Batch(path: batch, penWidth: fixture.pen.widthMm)) }
-        self.batches = batches
+        if count > 0 { context.strokePath() }
+        guard let image = context.makeImage() else { throw PreviewError.strokeLayer }
+        strokeLayer = image
+    }
+
+    private enum PreviewError: LocalizedError {
+        case strokeLayer
+
+        var errorDescription: String? { "The stroke preview could not be prepared." }
     }
 }
 
@@ -58,6 +81,7 @@ struct StrokeSurface: View {
     let drawing: StrokePreview
     let sourceImage: CGImage?
     @Binding var magnification: Double
+    var replayPan = CGSize.zero
 
     @ViewState private var pan = CGSize.zero
     @GestureState private var activePan = CGSize.zero
@@ -74,8 +98,8 @@ struct StrokeSurface: View {
                 max(size.height - 48, 1) / paper.height
             ) * effectiveZoom
             let offset = CGPoint(
-                x: (size.width - paper.width * scale) / 2 + pan.width + activePan.width,
-                y: (size.height - paper.height * scale) / 2 + pan.height + activePan.height
+                x: (size.width - paper.width * scale) / 2 + pan.width + activePan.width + replayPan.width,
+                y: (size.height - paper.height * scale) / 2 + pan.height + activePan.height + replayPan.height
             )
             context.translateBy(x: offset.x, y: offset.y)
             context.scaleBy(x: scale, y: scale)
@@ -92,15 +116,8 @@ struct StrokeSurface: View {
                 }
             }
 
-            let visiblePaper = CGRect(
-                x: -offset.x / scale, y: -offset.y / scale,
-                width: size.width / scale, height: size.height / scale
-            )
-            let width = drawing.fixture.pen.widthMm
-            for batch in drawing.batches where batch.paperBounds.intersects(visiblePaper) {
-                context.stroke(batch.path, with: .color(drawing.penColor), style: StrokeStyle(
-                    lineWidth: width, lineCap: .round, lineJoin: .round
-                ))
+            if let strokeLayer = drawing.strokeLayer {
+                context.draw(Image(decorative: strokeLayer, scale: 1), in: drawing.layerBounds)
             }
         }
         .contentShape(Rectangle())

@@ -1,3 +1,4 @@
+import CoreGraphics
 import Foundation
 
 @main
@@ -16,9 +17,21 @@ enum PreviewFixtureCheck {
         precondition(fixture.strokes[0].segments.map(\.x1) == [3, 1])
         precondition(fixture.strokes[0].segments.map(\.x2) == [2, 10])
         precondition(fixture.paper.width == 100 && fixture.pen.widthMm == 0.2)
+        let drawing = try StrokePreview(fixture: fixture)
+        let layer = drawing.strokeLayer!
+        precondition(max(layer.width, layer.height) == 4096)
+        // The line from (3, 1) to (2, 1) stays on the upper left of the page.
+        let bounds = drawing.layerBounds
+        let x = Int((2.5 - bounds.minX) / bounds.width * Double(layer.width))
+        let y = Int((1 - bounds.minY) / bounds.height * Double(layer.height))
+        precondition(alpha(layer, x: x, y: y) > 200)
+        precondition(alpha(layer, x: x, y: layer.height - y - 1) == 0)
+
 
         let empty = try decode(strokes: 0, segments: 0, geometry: "[]")
         precondition(empty.strokes.isEmpty && empty.segmentCount == 0)
+        let emptyDrawing = try StrokePreview(fixture: empty)
+        precondition(emptyDrawing.strokeLayer == nil)
 
         try expect(.invalidGeometry, strokes: 1, segments: 1, geometry: """
         [{"id":"p","segments":[{"x1":0,"y1":0,"x2":101,"y2":1}]}]
@@ -37,6 +50,19 @@ enum PreviewFixtureCheck {
                 precondition(fixture.strokes.count == strokes && fixture.segmentCount == 240_000)
                 print("Loaded \(name): \(strokes) strokes and \(fixture.segmentCount) segments.")
             }
+        }
+    }
+
+    static func alpha(_ image: CGImage, x: Int, y: Int) -> UInt8 {
+        let pixel = image.cropping(to: CGRect(x: x, y: y, width: 1, height: 1))!
+        var color = [UInt8](repeating: 0, count: 4)
+        return color.withUnsafeMutableBytes { bytes in
+            let context = CGContext(
+                data: bytes.baseAddress, width: 1, height: 1, bitsPerComponent: 8, bytesPerRow: 4,
+                space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+            )!
+            context.draw(pixel, in: CGRect(x: 0, y: 0, width: 1, height: 1))
+            return bytes[3]
         }
     }
 
