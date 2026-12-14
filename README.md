@@ -7,9 +7,9 @@ native redesign.
 
 ## Current state
 
-A minimal SwiftUI executable shell, a prototype plan, and a development bridge
-probe that calls Sketch Lines from Swift. Image import, drawing preview, app
-generation and cancellation, export, and project saving are planned. No third-party implementation or images have been copied.
+The macOS app can open an image and configure the first Sketch Lines generator.
+The standalone Swift bridge probe exercises Rust generation. App generation,
+cancellation, SVG export, and project saving are planned.
 
 ## Build and run
 
@@ -23,6 +23,26 @@ swift run DrawingBotMac
 The Swift package is a developer launch path, not a signed distributable `.app`.
 Signing, packaging, and distribution will be evaluated during native integration.
 No Docker, database, or Python runtime is required for the shell.
+
+## Open a source image
+
+Choose **Open Image** and select a single-frame JPEG or PNG. The importer reads
+up to 64 MiB and checks dimensions before decoding. It displays an upright
+thumbnail and retains the original encoded bytes with their SHA-256 and EXIF
+orientation. A canceled or failed import leaves the previous source in place.
+
+The inspector validates the versioned Sketch Lines settings, integer seed,
+paper and uniform margins in millimetres, and the black pen width. It reports
+the estimated working raster for fit-with-padding. The normal-quality profile
+uses the pen width for raster density, plotting resolution 1, and a 3072 px
+limit on the longest side. The engine profile records an import DPI of 150. For engine input, upright
+sources retain their encoded bytes. Other orientations use a full-resolution
+upright PNG prepared from the original on demand. The engine result will supply
+the authoritative raster once app generation is connected.
+
+Run `scripts/check.sh` for the public-source build and input checks. To
+include reference photos in the input check, pass them to
+`scripts/check-source-input.sh`.
 
 ## Prototype plan and engine reference
 

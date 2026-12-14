@@ -76,7 +76,8 @@ Run from the repository root and report actual results:
 The [native capability benchmark](docs/NATIVE_BENCHMARKS.md) documents the separate
 `scripts/measure-reference.sh` command for producing and measuring V4 fixtures.
 
-- `scripts/check.sh` — run shell syntax checks and build the Swift app.
+- `scripts/check.sh` — run shell syntax checks, build the Swift app, and check
+  image decoding, orientation, and Sketch Lines input validation.
 - `scripts/check.sh /path/to/Mountain.jpg --compare` — also run Rust formatting,
   Clippy, adapter unit tests, and both Swift-linked probes with the sibling
   checkout available. See [bridge setup](docs/RUST_BRIDGE_AUDIT.md).
