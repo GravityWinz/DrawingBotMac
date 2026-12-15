@@ -5,10 +5,29 @@ import UniformTypeIdentifiers
 struct DrawingBotMacApp: App {
     var body: some Scene {
         WindowGroup {
-            PreviewWindow()
-                .frame(minWidth: 640, minHeight: 400)
+            Workspace()
+                .frame(minWidth: 680, minHeight: 450)
         }
         .defaultSize(width: 960, height: 640)
+    }
+}
+
+private struct Workspace: View {
+    private enum Tab {
+        case source, preview
+    }
+
+    @ViewState private var tab = Tab.source
+
+    var body: some View {
+        TabView(selection: $tab) {
+            SourceInspector(isActive: tab == .source)
+                .tabItem { Label("Source Image", systemImage: "photo") }
+                .tag(Tab.source)
+            PreviewWindow(isActive: tab == .preview)
+                .tabItem { Label("Drawing Preview", systemImage: "scribble") }
+                .tag(Tab.preview)
+        }
     }
 }
 
@@ -24,6 +43,8 @@ private struct PreviewWindow: View {
             }
         }
     }
+
+    let isActive: Bool
 
     @ViewState private var drawing: StrokePreview?
     @ViewState private var sourceImage: CGImage?
@@ -75,25 +96,27 @@ private struct PreviewWindow: View {
             }
         }
         .toolbar {
-            Button("Open Drawing", systemImage: "folder") { choose(.fixture) }
-                .keyboardShortcut("o")
-                .disabled(loading)
-            Button("Add Source Overlay", systemImage: "photo") { choose(.overlay) }
-                .disabled(drawing == nil || loading)
-                .help(drawing.map { "Select " + URL(filePath: $0.fixture.source).lastPathComponent } ?? "Add Source Overlay")
-            Toggle("Show Source", systemImage: "eye", isOn: $showSource)
-                .disabled(sourceImage == nil)
-            Button("Zoom Out", systemImage: "minus.magnifyingglass") {
-                magnification = max(0.25, magnification / 1.25)
-            }
-            .disabled(drawing == nil)
-            Button("Zoom In", systemImage: "plus.magnifyingglass") {
-                magnification = min(8, magnification * 1.25)
-            }
-            .disabled(drawing == nil)
-            Button("Fit to Page", systemImage: "arrow.up.left.and.arrow.down.right", action: fit)
-                .keyboardShortcut("0")
+            if isActive {
+                Button("Open Drawing", systemImage: "folder") { choose(.fixture) }
+                    .keyboardShortcut("o")
+                    .disabled(loading)
+                Button("Add Source Overlay", systemImage: "photo") { choose(.overlay) }
+                    .disabled(drawing == nil || loading)
+                    .help(drawing.map { "Select " + URL(filePath: $0.fixture.source).lastPathComponent } ?? "Add Source Overlay")
+                Toggle("Show Source", systemImage: "eye", isOn: $showSource)
+                    .disabled(sourceImage == nil)
+                Button("Zoom Out", systemImage: "minus.magnifyingglass") {
+                    magnification = max(0.25, magnification / 1.25)
+                }
                 .disabled(drawing == nil)
+                Button("Zoom In", systemImage: "plus.magnifyingglass") {
+                    magnification = min(8, magnification * 1.25)
+                }
+                .disabled(drawing == nil)
+                Button("Fit to Page", systemImage: "arrow.up.left.and.arrow.down.right", action: fit)
+                    .keyboardShortcut("0")
+                    .disabled(drawing == nil)
+            }
         }
         .fileImporter(isPresented: $choosingFile, allowedContentTypes: selection.allowedTypes, onCompletion: opened)
         .alert("Unable to Open File", isPresented: Binding(
@@ -102,7 +125,10 @@ private struct PreviewWindow: View {
         )) {} message: {
             Text(failure ?? "")
         }
-        .onDisappear { work?.cancel() }
+        .onDisappear {
+            work?.cancel()
+            loading = false
+        }
     }
 
     private func choose(_ selection: Selection) {

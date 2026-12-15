@@ -77,7 +77,8 @@ The [native capability benchmark](docs/NATIVE_BENCHMARKS.md) documents the separ
 `scripts/measure-reference.sh` command for producing and measuring V4 fixtures.
 
 - `scripts/check.sh` — run shell syntax checks, build the Swift app, and check
-  the preview fixture reader with synthetic inputs.
+  source image decoding, orientation, Sketch Lines input validation, and
+  preview fixture loading.
 - `scripts/check-preview-fixture.sh /path/to/fixture-output` — also load and
   validate both measured large-drawing fixtures.
 - `scripts/measure-preview.sh /path/to/drawing.geometry.json /path/to/new-output`
