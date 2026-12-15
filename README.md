@@ -27,19 +27,23 @@ No Docker, database, or Python runtime is required for the shell.
 
 ## Open a source image
 
-In the **Source Image** tab, choose **Open Image** and select a single-frame JPEG or PNG. The importer reads
-up to 64 MiB and checks dimensions before decoding. It displays an upright
-thumbnail and retains the original encoded bytes with their SHA-256 and EXIF
-orientation. A canceled or failed import leaves the previous source in place.
+In the **Source Image** tab, choose **Open Image** and select a single-frame JPEG
+or PNG. The importer accepts up to 64 MiB, 32 million pixels, and 8,192 pixels
+per side. It displays an upright thumbnail and retains the original encoded bytes
+with their SHA-256 and EXIF orientation. A canceled or failed import leaves the
+previous source in place.
 
 The inspector validates the versioned Sketch Lines settings, integer seed,
 paper and uniform margins in millimetres, and the black pen width. It reports
 the estimated working raster for fit-with-padding. The normal-quality profile
 uses the pen width for raster density, plotting resolution 1, and a 3072 px
-limit on the longest side. The engine profile records an import DPI of 150. For engine input,
-upright sources retain their encoded bytes. Other orientations use a full-resolution
-upright PNG prepared from the original on demand. The engine result will supply
-the authoritative raster once app generation is connected.
+limit on the longest side. The upright image fits inside the margins with its
+aspect ratio preserved. The transform maps image edges through that fitted
+rectangle to millimetres measured from the top-left of the page.
+The engine profile records an import DPI of 150. For engine input, upright
+sources retain their encoded bytes. Other orientations use a full-resolution
+upright PNG prepared from the original on demand. The engine result will
+supply the authoritative raster once app generation is connected.
 
 Run `scripts/check.sh` for the public-source build and input checks. To
 include reference photos in the input check, pass them to
@@ -48,9 +52,9 @@ include reference photos in the input check, pass them to
 ## Preview a drawing fixture
 
 Generate a fixture directory using the
-[native capability benchmark](docs/NATIVE_BENCHMARKS.md). In the **Drawing Preview** tab,
-choose **Open Drawing** and select a `.geometry.json` file next to its
-`measurements.json`. Drag to pan, pinch or use the toolbar to zoom, and choose
+[native capability benchmark](docs/NATIVE_BENCHMARKS.md). In the **Drawing
+Preview** tab, choose **Open Drawing** and select a `.geometry.json` file next to
+its `measurements.json`. Drag to pan, pinch or use the toolbar to zoom, and choose
 **Fit to Page** to reset the view. **Add Source Overlay** opens the corresponding
 reference JPEG or PNG and **Show Source** toggles it under the strokes. Use the
 source associated with that case in the benchmark output.
