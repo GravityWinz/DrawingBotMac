@@ -167,46 +167,40 @@ gestures and toolbar controls.
 
 ### Results on the reference Mac
 
-The release replay ran both large fixtures on an Apple M5 Pro with macOS
-26.6.2 (25G83), Swift 6.4.2, and Instruments 27.2 (27B52). The regenerated
-Mountain and Parrot geometry hashes match the fixture manifest and the V4
-reference commit remains `4d04aab9dcdbdb14f10d220d49ca2fee092cf735`. The
-reference crate worktree was dirty, with the same recorded engine fingerprint.
-The 1440 × 900 benchmark window was visible on the 60 Hz external display.
+The December 14 release replay ran on an Apple M5 Pro with macOS 26.6.2
+(25G83), Swift 6.4.2, and Instruments 27.2 (27B52). Each fixture used a visible
+1440 × 900 point window on the built-in Retina display at 60 Hz. After each
+capture, the display returned to 120 Hz. The regenerated Mountain and Parrot
+geometry hashes match the fixture manifest and the V4 reference commit remains
+`4d04aab9dcdbdb14f10d220d49ca2fee092cf735`. The reference engine working-tree
+fingerprint matches the manifest.
 
 | Fixture | Strokes | Segments | Warm idle | Peak preview | Peak above idle |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Mountain | 2,133 | 240,000 | 17.0 MiB | 484.8 MiB | 467.8 MiB |
-| Parrot | 2,141 | 240,000 | 17.0 MiB | 446.3 MiB | 429.2 MiB |
+| Mountain | 2,133 | 240,000 | 17.3 MiB | 484.1 MiB | 466.8 MiB |
+| Parrot | 2,141 | 240,000 | 16.6 MiB | 437.7 MiB | 421.1 MiB |
 
-The preview-only footprints were within the 768 MiB headroom target. The
-complete generation, preview, and export workload remains a separate check.
+Both preview-only footprints were within the 768 MiB headroom target.
+Generation and export memory, plus repeated cancellation, are part of the
+full-slice validation.
 
-Core Animation transaction completion intervals from the app process are
-below. They measure submission cadence through Core Animation. A commit can
-complete before its content is presented.
-
-| Run | Mountain p95 / max (ms) | Parrot p95 / max (ms) |
+| Measured run | Mountain p95 / max (ms) | Parrot p95 / max (ms) |
 | --- | ---: | ---: |
-| Warm-up | 18.55 / 38.17 | 18.65 / 22.33 |
-| 1 | 18.60 / 44.10 | 18.67 / 21.62 |
-| 2 | 18.69 / 49.25 | 18.68 / 27.69 |
-| 3 | 18.96 / 26.51 | 17.40 / 27.59 |
-| 4 | 18.89 / 32.04 | 18.51 / 30.67 |
-| 5 | 18.87 / 28.54 | 18.73 / 44.40 |
+| 1 | 16.67 / 33.33 | 16.67 / 33.33 |
+| 2 | 16.67 / 50.00 | 16.67 / 33.33 |
+| 3 | 16.67 / 50.00 | 16.67 / 50.00 |
+| 4 | 16.67 / 33.33 | 16.67 / 50.00 |
+| 5 | 16.67 / 33.33 | 16.67 / 50.00 |
 
-**Presented-frame threshold remains unverified.** Instruments associated the
-app-targeted frame lifetimes with Display Swap rows labeled Built-In Display,
-while the replay window was on the external 60 Hz display. A swap ID and
-timestamp match ties an event to the trace, but does not establish that the
-trace observed the intended display. The export also showed multi-second swap
-gaps during sustained app commits. An exploratory 120 Hz replay on the built-in
-panel showed gaps as well. This capture setup cannot distinguish actual
-presentation stalls from missing display events. Use a 60 Hz display whose
-swap events Instruments can attribute to the benchmark window for the
-threshold comparison.
+Both fixtures met the 33.3 ms p95 and 100 ms maximum presented-frame targets.
 
-A direct-vector replay also reported complex render-server work on opening
-Mountain. The stroke cache moves repeated vector stroking out of navigation.
-The separate app cadence and physical footprint results provide baselines for
-the next profiling run.
+The first Mountain capture lost display presentation during runs 2 and 3.
+The power log recorded the display turning off at 20:01:08 and back on at
+20:01:21. Two replacement runs used the same window and profile, with a fresh
+warm-up and the display-awake assertion. The footprint table uses the larger
+of the two Mountain captures. Earlier external-display traces only exported
+swaps labeled Built-In Display and were excluded from this comparison.
+
+The preview uses a CPU-rendered stroke layer after the initial vector redraw
+showed complex render-server work. Run-time navigation changes the layer
+transform. The authoritative geometry stays at its original precision.
