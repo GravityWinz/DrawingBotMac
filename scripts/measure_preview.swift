@@ -50,8 +50,9 @@ final class PreviewBenchmark: NSObject, NSApplicationDelegate, ObservableObject 
             CGCancelDisplayConfiguration(configuration)
             fatalError("Could not select a temporary 60 Hz mode.")
         }
-        guard CGCompleteDisplayConfiguration(configuration, .forAppOnly) == .success else {
-            fatalError("Could not apply the temporary 60 Hz mode.")
+        let status = CGCompleteDisplayConfiguration(configuration, .forAppOnly)
+        guard status == .success else {
+            fatalError("Could not apply the temporary 60 Hz mode (Core Graphics error \(status.rawValue)).")
         }
     }
 

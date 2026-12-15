@@ -14,7 +14,7 @@ swiftc -swift-version 6 -O "$root/Sources/DrawingBotMac/PreviewFixture.swift" \
     "$root/Sources/DrawingBotMac/StrokePreview.swift" "$root/scripts/measure_preview.swift" \
     -o "$output/measure-preview"
 
-xcrun xctrace record --instrument 'Frame Lifetimes' --instrument 'Core Animation Server' \
+caffeinate -d xcrun xctrace record --instrument 'Frame Lifetimes' --instrument 'Core Animation Server' \
     --instrument os_signpost --time-limit 140s \
     --output "$output/navigation.trace" --target-stdout "$output/footprint.log" \
     --env "DRAWINGBOT_TEMPORARY_60HZ=${DRAWINGBOT_TEMPORARY_60HZ:-0}" \
