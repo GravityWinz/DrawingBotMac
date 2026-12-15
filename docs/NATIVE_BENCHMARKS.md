@@ -108,7 +108,99 @@ for a later lunar case. A portrait and a dedicated fine-texture or
 delicate-highlight source from the redesign proposal are still unselected.
 No rights to redistribute these photographs were established here.
 
-App navigation, physical footprint, cancellation latency, actual transfer
-bytes, SVG, and persistence are pending their corresponding native issues.
 The reference measurements validate the size and repeatability of the fixture
-workload. The native acceptance thresholds above have no pass/fail result yet.
+workload. Full native cancellation, transfer, SVG and persistence checks are
+pending their corresponding integration issues.
+
+## Initial native preview evidence
+
+[Issue #5](https://github.com/GravityWinz/DrawingBotMac/issues/5) uses a single
+SwiftUI Canvas. The app loads and validates fixture paths off the main thread
+and renders them in fixture order into a transparent, display-only stroke layer
+with a 4096-pixel maximum side. It applies the measured pen width and color and
+preserves path boundaries and the physical drawing model. Pan and zoom
+transform the layer without re-stroking the paths. The optional source overlay
+uses the effective V4 fit. Zoom beyond the cache resolution magnifies pixels.
+
+Swift 6.4 debug and release builds passed on the Apple M5 Pro, macOS 26.6.2.
+The running app opened and rendered Mountain and Parrot, each with 240,000
+segments. A native interaction check verified Mountain zoom, drag, fit-to-page,
+and alignment of the source overlay. The fixture reader checks also cover an
+empty drawing, out-of-paper coordinates, and inconsistent or excessive counts.
+
+A release Mountain preview smoke check recorded the process's physical footprint
+with `vmmap -summary <pid>` before opening and after loading the drawing. The
+process was at 24.5 MiB warmed idle and 253.4 MiB after loading, with a recorded
+peak of 430.9 MiB, approximately 406.4 MiB above idle. This is one preview-only
+observation with the default window size. The 768 MiB target covers the full
+generation, preview, and export workload under the prescribed repetitions.
+
+## Presented-frame navigation measurement
+
+Use full Xcode for Instruments. The release harness opens a visible 1440 × 900
+viewport on a 60 Hz display, loads one fixture, and applies the same pan and
+zoom transforms as the app. It replays the 20-second sequence six times. The
+first replay is a warm-up. The harness reports physical footprint and peak from
+the kernel's task accounting. The source overlay is off for these runs.
+
+```sh
+scripts/measure-preview.sh /path/to/fixture-output/mountain-large.geometry.json /path/to/new-trace-output
+swift scripts/summarize_preview.swift /path/to/new-trace-output
+```
+
+On a Mac with only a high-refresh built-in display, prepend
+`DRAWINGBOT_TEMPORARY_60HZ=1` to the replay command. This selects a 60 Hz mode
+at the current resolution for the lifetime of the replay app. Core Graphics
+restores the previous mode when that process exits. The replay verifies its
+window size and reported refresh rate before sampling.
+The capture holds a temporary display-awake assertion. Keep the Mac unlocked.
+For replacement runs after an interruption, set `DRAWINGBOT_PREVIEW_RUNS` to
+the number of measured repeats to replace. Each capture includes one warm-up.
+
+The summary isolates the app-targeted Core Animation frame lifetimes on the
+active display and joins them to display swaps by swap ID. It excludes
+system-only rows, checks the timestamps agree, and includes both ends of each
+signposted interval in the gap calculation. The reported p95 uses nearest
+rank. Captures and source geometry stay local. The benchmark measures
+viewport-state replay. The native interaction checks exercise the actual
+gestures and toolbar controls.
+
+### Results on the reference Mac
+
+The December 14 release replay ran on an Apple M5 Pro with macOS 26.6.2
+(25G83), Swift 6.4.2, and Instruments 27.2 (27B52). Each fixture used a visible
+1440 × 900 point window on the built-in Retina display at 60 Hz. After each
+capture, the display returned to 120 Hz. The regenerated Mountain and Parrot
+geometry hashes match the fixture manifest and the V4 reference commit remains
+`4d04aab9dcdbdb14f10d220d49ca2fee092cf735`. The reference engine working-tree
+fingerprint matches the manifest.
+
+| Fixture | Strokes | Segments | Warm idle | Peak preview | Peak above idle |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Mountain | 2,133 | 240,000 | 17.3 MiB | 484.1 MiB | 466.8 MiB |
+| Parrot | 2,141 | 240,000 | 16.6 MiB | 437.7 MiB | 421.1 MiB |
+
+Both preview-only footprints were within the 768 MiB headroom target.
+Generation and export memory, plus repeated cancellation, are part of the
+full-slice validation.
+
+| Measured run | Mountain p95 / max (ms) | Parrot p95 / max (ms) |
+| --- | ---: | ---: |
+| 1 | 16.67 / 33.33 | 16.67 / 33.33 |
+| 2 | 16.67 / 50.00 | 16.67 / 33.33 |
+| 3 | 16.67 / 50.00 | 16.67 / 50.00 |
+| 4 | 16.67 / 33.33 | 16.67 / 50.00 |
+| 5 | 16.67 / 33.33 | 16.67 / 50.00 |
+
+Both fixtures met the 33.3 ms p95 and 100 ms maximum presented-frame targets.
+
+The first Mountain capture lost display presentation during runs 2 and 3.
+The power log recorded the display turning off at 20:01:08 and back on at
+20:01:21. Two replacement runs used the same window and profile, with a fresh
+warm-up and the display-awake assertion. The footprint table uses the larger
+of the two Mountain captures. Earlier external-display traces only exported
+swaps labeled Built-In Display and were excluded from this comparison.
+
+The preview uses a CPU-rendered stroke layer after the initial vector redraw
+showed complex render-server work. Run-time navigation changes the layer
+transform. The authoritative geometry stays at its original precision.

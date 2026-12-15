@@ -7,9 +7,10 @@ native redesign.
 
 ## Current state
 
-A minimal SwiftUI executable shell, a prototype plan, and a development bridge
-probe that calls Sketch Lines from Swift. Image import, drawing preview, app
-generation and cancellation, export, and project saving are planned. No third-party implementation or images have been copied.
+The macOS app can open stored Sketch Lines fixture geometry and inspect it with
+pan, zoom, and a source overlay. A development bridge probe calls Sketch Lines
+from Swift. App generation and cancellation, SVG export, and project saving are
+planned.
 
 ## Build and run
 
@@ -23,6 +24,19 @@ swift run DrawingBotMac
 The Swift package is a developer launch path, not a signed distributable `.app`.
 Signing, packaging, and distribution will be evaluated during native integration.
 No Docker, database, or Python runtime is required for the shell.
+
+## Preview a drawing fixture
+
+Generate a fixture directory using the
+[native capability benchmark](docs/NATIVE_BENCHMARKS.md). In the app, choose
+**Open Drawing** and select a `.geometry.json` file next to its
+`measurements.json`. Drag to pan, pinch or use the toolbar to zoom, and choose
+**Fit to Page** to reset the view. **Add Source Overlay** opens the corresponding
+reference JPEG or PNG and **Show Source** toggles it under the strokes. Use the
+source associated with that case in the benchmark output.
+
+The fixture preview uses the current single-pen Sketch Lines cases. This is a
+developer input format for the preview, with project opening tracked separately.
 
 ## Prototype plan and engine reference
 
