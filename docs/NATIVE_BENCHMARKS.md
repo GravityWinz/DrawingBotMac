@@ -148,6 +148,12 @@ scripts/measure-preview.sh /path/to/fixture-output/mountain-large.geometry.json 
 swift scripts/summarize_preview.swift /path/to/new-trace-output
 ```
 
+On a Mac with only a high-refresh built-in display, prepend
+`DRAWINGBOT_TEMPORARY_60HZ=1` to the replay command. This selects a 60 Hz mode
+at the current resolution for the lifetime of the replay app. Core Graphics
+restores the previous mode when that process exits. The replay verifies its
+window size and reported refresh rate before sampling.
+
 The summary isolates the app-targeted Core Animation frame lifetimes on the
 active display and joins them to display swaps by swap ID. It excludes
 system-only rows, checks the timestamps agree, and includes both ends of each

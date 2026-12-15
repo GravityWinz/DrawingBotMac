@@ -23,7 +23,39 @@ final class PreviewBenchmark: NSObject, NSApplicationDelegate, ObservableObject 
         guard CommandLine.arguments.count == 2 else {
             fatalError("Usage: measure-preview /path/to/fixture.geometry.json")
         }
-        // The reference Mac's external display runs at 60 Hz.
+        if ProcessInfo.processInfo.environment["DRAWINGBOT_TEMPORARY_60HZ"] == "1" {
+            configureBenchmarkDisplay()
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1) { self.openWindow() }
+        } else {
+            openWindow()
+        }
+    }
+
+    private func configureBenchmarkDisplay() {
+        let id = CGMainDisplayID()
+        guard let current = CGDisplayCopyDisplayMode(id), current.refreshRate != 60 else { return }
+        let options = [kCGDisplayShowDuplicateLowResolutionModes: true] as CFDictionary
+        let modes = CGDisplayCopyAllDisplayModes(id, options) as NSArray? ?? []
+        guard let mode = modes.map({ $0 as! CGDisplayMode }).first(where: {
+            $0.width == current.width && $0.height == current.height &&
+            $0.pixelWidth == current.pixelWidth && $0.pixelHeight == current.pixelHeight &&
+            $0.refreshRate == 60
+        }) else { fatalError("No 60 Hz mode matched the current display resolution.") }
+        // Core Graphics restores the prior mode when the benchmark process exits.
+        var configuration: CGDisplayConfigRef?
+        guard CGBeginDisplayConfiguration(&configuration) == .success else {
+            fatalError("Could not begin temporary display configuration.")
+        }
+        guard CGConfigureDisplayWithDisplayMode(configuration, id, mode, nil) == .success else {
+            CGCancelDisplayConfiguration(configuration)
+            fatalError("Could not select a temporary 60 Hz mode.")
+        }
+        guard CGCompleteDisplayConfiguration(configuration, .forAppOnly) == .success else {
+            fatalError("Could not apply the temporary 60 Hz mode.")
+        }
+    }
+
+    private func openWindow() {
         guard let screen = NSScreen.screens.first(where: {
             $0.maximumFramesPerSecond == 60 && $0.visibleFrame.width >= 1440 && $0.visibleFrame.height >= 900
         }) else { fatalError("A 60 Hz display with space for a 1440 × 900 viewport is required.") }

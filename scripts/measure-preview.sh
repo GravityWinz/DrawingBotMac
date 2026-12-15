@@ -17,6 +17,7 @@ swiftc -swift-version 6 -O "$root/Sources/DrawingBotMac/PreviewFixture.swift" \
 xcrun xctrace record --instrument 'Frame Lifetimes' --instrument 'Core Animation Server' \
     --instrument os_signpost --time-limit 140s \
     --output "$output/navigation.trace" --target-stdout "$output/footprint.log" \
+    --env "DRAWINGBOT_TEMPORARY_60HZ=${DRAWINGBOT_TEMPORARY_60HZ:-0}" \
     --launch -- "$output/measure-preview" "$fixture"
 if ! grep -q '^run5 footprint_bytes=' "$output/footprint.log"; then
     echo "The preview did not complete five measured runs. See $output/footprint.log." >&2
