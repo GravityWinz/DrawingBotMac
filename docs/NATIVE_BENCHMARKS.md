@@ -153,6 +153,9 @@ On a Mac with only a high-refresh built-in display, prepend
 at the current resolution for the lifetime of the replay app. Core Graphics
 restores the previous mode when that process exits. The replay verifies its
 window size and reported refresh rate before sampling.
+The capture holds a temporary display-awake assertion. Keep the Mac unlocked.
+For replacement runs after an interruption, set `DRAWINGBOT_PREVIEW_RUNS` to
+the number of measured repeats to replace. Each capture includes one warm-up.
 
 The summary isolates the app-targeted Core Animation frame lifetimes on the
 active display and joins them to display swaps by swap ID. It excludes

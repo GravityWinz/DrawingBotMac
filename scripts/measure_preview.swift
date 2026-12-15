@@ -99,7 +99,10 @@ final class PreviewBenchmark: NSObject, NSApplicationDelegate, ObservableObject 
             try StrokePreview(fixture: PreviewFixture.load(geometryURL: fixtureURL))
         }.value
         try await Task.sleep(for: .seconds(3))
-        let lastRun = ProcessInfo.processInfo.environment["DRAWINGBOT_PREVIEW_PILOT"] == nil ? 5 : 0
+        let runCount = ProcessInfo.processInfo.environment["DRAWINGBOT_PREVIEW_RUNS"] ?? "5"
+        guard let lastRun = Int(runCount), (1...5).contains(lastRun) else {
+            fatalError("Use 1–5 measured runs.")
+        }
         for run in 0...lastRun {
             let interval = signposter.beginInterval("Preview Navigation", id: signposter.makeSignpostID(),
                                                    "run=\(run)")

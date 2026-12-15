@@ -29,8 +29,8 @@ guard CommandLine.arguments.count == 2 else {
 let output = URL(filePath: CommandLine.arguments[1])
 let signposts = try rows(in: output.appending(path: "signposts.xml"))
     .filter { $0.count > 11 && $0[6] == "Preview Navigation" && $0[9] == "DrawingBotMac" }
-guard signposts.count == 12 || signposts.count == 2 else {
-    throw BenchmarkError("Expected six complete navigation intervals or a single pilot interval.")
+guard (2...12).contains(signposts.count), signposts.count.isMultiple(of: 2) else {
+    throw BenchmarkError("Expected complete pairs of navigation signposts.")
 }
 let intervals: [Range<UInt64>] = try (0..<(signposts.count / 2)).map { run in
     let begin = signposts[2 * run]
