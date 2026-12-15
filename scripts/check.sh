@@ -9,6 +9,7 @@ for script in scripts/*.sh; do
 done
 swift build
 scripts/check-source-input.sh
+scripts/check-preview-fixture.sh
 
 if [[ $# -gt 0 ]]; then
     scripts/check-rust-bridge.sh "$@"

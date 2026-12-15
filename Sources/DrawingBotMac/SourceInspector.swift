@@ -4,6 +4,8 @@ import SwiftUI
 private typealias InspectorState<Value> = SwiftUI.State<Value>
 
 struct SourceInspector: View {
+    let isActive: Bool
+
     @InspectorState private var source: DrawingSource?
     @InspectorState private var choosingSource = false
     @InspectorState private var importTask: Task<Void, Never>?
@@ -73,9 +75,11 @@ struct SourceInspector: View {
             .frame(minWidth: 300, idealWidth: 340)
         }
         .toolbar {
-            Button("Open Image", systemImage: "photo") { choosingSource = true }
-                .keyboardShortcut("o")
-                .disabled(loading)
+            if isActive {
+                Button("Open Image", systemImage: "photo") { choosingSource = true }
+                    .keyboardShortcut("o")
+                    .disabled(loading)
+            }
         }
         .overlay {
             if loading { ProgressView("Reading image…").padding().background(.regularMaterial) }
