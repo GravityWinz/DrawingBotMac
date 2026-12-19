@@ -5,6 +5,7 @@ private typealias InspectorState<Value> = SwiftUI.State<Value>
 
 struct SourceInspector: View {
     let isActive: Bool
+    @ObservedObject var generation: GenerationController
 
     @InspectorState private var source: DrawingSource?
     @InspectorState private var choosingSource = false
@@ -18,23 +19,33 @@ struct SourceInspector: View {
     @InspectorState private var height = "297"
     @InspectorState private var margin = "10"
     @InspectorState private var penWidth = "0.35"
+    @InspectorState private var showDrawing = false
+    @InspectorState private var magnification = 1.0
 
     var body: some View {
         HSplitView {
-            Group {
-                if let source {
-                    VStack(alignment: .leading, spacing: 10) {
-                        Image(decorative: source.thumbnail, scale: 1)
-                            .resizable()
-                            .scaledToFit()
-                            .frame(maxWidth: .infinity, maxHeight: .infinity)
-                        Text(source.name).font(.headline)
-                        Text("\(source.orientedWidth) × \(source.orientedHeight) px")
-                            .foregroundStyle(.secondary)
+            VStack(spacing: 0) {
+                if generation.partial != nil || generation.candidate != nil || generation.accepted != nil {
+                    Picker("Preview", selection: $showDrawing) {
+                        Text("Source").tag(false)
+                        Text("Drawing").tag(true)
                     }
-                    .padding()
+                    .pickerStyle(.segmented)
+                    .labelsHidden()
+                    .padding([.horizontal, .top])
+                }
+                if showDrawing, let drawing = generation.candidate?.preview ?? generation.partial ?? generation.accepted?.preview {
+                    StrokeSurface(drawing: drawing, sourceImage: nil, magnification: $magnification)
+                    HStack {
+                        Text(drawingLabel)
+                        Spacer()
+                        Text("\(drawing.fixture.segmentCount.formatted()) segments")
+                    }
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .padding(12)
                 } else {
-                    ContentUnavailableView("Open a source image", systemImage: "photo", description: Text("JPEG or PNG"))
+                    sourcePane
                 }
             }
             .frame(minWidth: 320)
@@ -70,6 +81,9 @@ struct SourceInspector: View {
                         Text(error.localizedDescription).foregroundStyle(.red)
                     }
                 }
+                Section("Drawing") {
+                    generationControls
+                }
             }
             .formStyle(.grouped)
             .frame(minWidth: 300, idealWidth: 340)
@@ -94,6 +108,70 @@ struct SourceInspector: View {
         .onDisappear { importTask?.cancel() }
     }
 
+    @ViewBuilder
+    private var sourcePane: some View {
+        if let source {
+            VStack(alignment: .leading, spacing: 10) {
+                Image(decorative: source.thumbnail, scale: 1)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                Text(source.name).font(.headline)
+                Text("\(source.orientedWidth) × \(source.orientedHeight) px")
+                    .foregroundStyle(.secondary)
+            }
+            .padding()
+        } else {
+            ContentUnavailableView("Open a source image", systemImage: "photo", description: Text("JPEG or PNG"))
+        }
+    }
+
+    private var drawingLabel: String {
+        if generation.candidate != nil { return "Completed candidate" }
+        if generation.partial != nil { return "Provisional preview" }
+        return "Accepted drawing"
+    }
+
+    @ViewBuilder
+    private var generationControls: some View {
+        if NativeGeneration.available {
+            HStack {
+                Button(generation.isWorking ? "Restart" : "Generate", action: generate)
+                    .disabled(source == nil || (try? configuration.get()) == nil || loading)
+                if generation.isWorking {
+                    Button("Cancel") { generation.cancel() }
+                }
+                if generation.candidate != nil {
+                    Button("Accept Drawing") { generation.accept() }
+                }
+            }
+            switch generation.phase {
+            case .idle: EmptyView()
+            case .running(let progress):
+                if let fraction = progress.fraction {
+                    ProgressView(progress.stage.rawValue, value: fraction)
+                } else {
+                    ProgressView(progress.stage.rawValue)
+                }
+            case .cancelling: Text("Canceling…")
+            case .cancelled: Text("Generation canceled")
+            case .candidate: Text("Generation complete")
+            case .accepted: Text("Drawing accepted")
+            case .failed(let message): Text(message).foregroundStyle(.red)
+            }
+        } else {
+            Text("Use scripts/run-engine.sh to enable generation.")
+                .foregroundStyle(.secondary)
+        }
+    }
+
+    private func generate() {
+        guard let source, let configuration = try? configuration.get() else { return }
+        showDrawing = true
+        magnification = 1
+        generation.submit(.init(source: source, configuration: configuration))
+    }
+
     private var configuration: Result<SketchLinesConfiguration, Error> {
         Result {
             try SketchLinesConfiguration(values: settings, width: width, height: height, margin: margin, penWidth: penWidth)
@@ -114,6 +192,7 @@ struct SourceInspector: View {
                                                                          onCancel: { worker.cancel() })
                     try Task.checkCancellation()
                     source = imported
+                    showDrawing = false
                 } catch {
                     if !Task.isCancelled { importError = error.localizedDescription }
                 }

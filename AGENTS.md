@@ -77,8 +77,8 @@ The [native capability benchmark](docs/NATIVE_BENCHMARKS.md) documents the separ
 `scripts/measure-reference.sh` command for producing and measuring V4 fixtures.
 
 - `scripts/check.sh` — run shell syntax checks, build the Swift app, and check
-  source image decoding, orientation, Sketch Lines input validation, and
-  preview fixture loading.
+  source image decoding, orientation, Sketch Lines input validation,
+  preview fixture loading, and job lifecycle.
 - `scripts/check-preview-fixture.sh /path/to/fixture-output` — also load and
   validate both measured large-drawing fixtures.
 - `scripts/measure-preview.sh /path/to/drawing.geometry.json /path/to/new-output`
@@ -88,7 +88,13 @@ The [native capability benchmark](docs/NATIVE_BENCHMARKS.md) documents the separ
   Clippy, adapter unit tests, and both Swift-linked probes with the sibling
   checkout available. See [bridge setup](docs/RUST_BRIDGE_AUDIT.md).
 
-Automated checks cover the preview fixture reader. App presentation timing and
+- `scripts/run-engine.sh` — build and launch the engine-enabled app with the
+  authorized sibling checkout and Cargo available.
+- `scripts/check-generation.sh` — focused lifecycle checks. With
+  `DRAWINGBOT_ENGINE_ARCHIVE` set to the built native archive, pass the Mountain
+  and Parrot images to measure repeated actual job cancellations.
+
+Automated checks cover the preview fixture reader and the generation controller. App presentation timing and
 persistence are separate checks. The private V4 source dependency requires an authorized checkout for bridge
 checks. Keep this inventory current when adding verification tooling.
 

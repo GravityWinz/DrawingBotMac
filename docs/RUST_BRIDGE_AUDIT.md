@@ -75,10 +75,9 @@ scripts/check.sh ../DrawingBotV4/TestImages/Mountain.jpg --compare
 
 For an isolated native worktree or a reference checkout in another directory,
 set `DRAWINGBOT_V4_CHECKOUT` to that checkout. The script stages a relative Cargo
-path dependency under `.build/rust-bridge` and keeps build products and a
+path dependency under `.build/native-engine` and keeps build products and a
 reference fingerprint there. To verify a clean build or switch references, set
-`DRAWINGBOT_BRIDGE_BUILD_DIR` to a fresh path whose parent exists. The script
-reads the reference in place. It exits with an actionable error for a missing
+`DRAWINGBOT_BRIDGE_BUILD_DIR` to a fresh path whose parent exists. The script reads the reference into a build-local copy. It exits with an actionable error for a missing
 checkout or a build directory inside V4.
 
 The C executable links the Rust static library using the checked-in header
@@ -117,10 +116,36 @@ a Swift array. The C option fits this geometry transfer and removes a binding
 generation step from the normal path. Keep the optional UniFFI experiment for
 reproduction. Reconsider if the bridge expands into many richer types.
 
-The SwiftUI app is still a separately built shell. The probe fixes the paper,
-single pen and settings profile, validates local source size and dimensions,
-and exercises a synchronous path-based call on developer fixtures. Full v1
-stroke IDs, run provenance, immutable image staging, EXIF normalization,
-generation progress and cooperative cancellation need the app integration.
-V4 retains a complete result in memory before the first pull. No native
-memory, cancellation, or preview benchmark result follows from these runs.
+The original probe fixes the paper, single pen and settings profile and
+exercises the synchronous path-based call on developer fixtures.
+
+## App generation and cancellation
+
+Issue #7 adds an engine-enabled build through `scripts/run-engine.sh`. The
+stage script copies the authorized local reference crate into
+`.build/native-engine` and records original hashes, commit and dirty status.
+A Swift staging utility inserts a checkpoint-aware Sketch Lines entry point
+and preparation checkpoints into that build copy. It checks each source
+anchor and fails when an anchor has changed. The original plot entry point
+uses the same implementation with a no-op checkpoint. This permits testing
+cooperative cancellation without changing the sibling checkout. The original
+license/distribution question remains open, and copied sources and binaries
+stay in the ignored build directory.
+
+The C callback is synchronous and serial on the worker thread. A cancellation
+request causes the next checkpoint to return a typed cancellation error.
+Checkpoints bracket preparation operations and occur before each seed and
+candidate search and before finalization. A single image decode, rescale,
+candidate search, or result conversion may complete before the next checkpoint.
+The current engine still retains a complete result before the pull stream.
+The app displays progress while generating and a whole-stroke provisional
+preview from the first 4,096-record batch during transfer. It validates counts,
+IDs, coordinates and offsets before offering the full candidate.
+
+Run the public lifecycle check with `scripts/check-generation.sh`. For a
+linked check, first build the app with `scripts/run-engine.sh --build` and set
+`DRAWINGBOT_ENGINE_ARCHIVE` to the archive in
+`.build/native-engine/target/c/release/libdrawingbot_native_bridge.a`. Pass
+both representative JPEGs to the check script. The job controller supplies one
+coalesced update slot and one active worker per window. Only explicit acceptance
+replaces an accepted drawing. Export and persistence remain follow-on issues.

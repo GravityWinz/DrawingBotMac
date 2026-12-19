@@ -8,60 +8,14 @@ fi
 
 root=$(cd "$(dirname "$0")/.." && pwd -P)
 bridge="$root/Engine/Bridge"
-reference_path=${DRAWINGBOT_V4_CHECKOUT:-"$root/../DrawingBotV4"}
-if [[ ! -f "$reference_path/crates/drawing-engine/Cargo.toml" ]]; then
-    echo "V4 engine crate missing. Set DRAWINGBOT_V4_CHECKOUT to the DrawingBotV4 checkout." >&2
-    exit 2
-fi
 if ! command -v cargo >/dev/null; then
     echo "Install a macOS Rust toolchain and put cargo on PATH." >&2
     exit 2
 fi
-reference=$(cd "$reference_path" && pwd -P)
-if [[ -z ${DRAWINGBOT_BRIDGE_BUILD_DIR:-} ]]; then
-    mkdir -p "$root/.build"
-fi
-build_dir=${DRAWINGBOT_BRIDGE_BUILD_DIR:-"$root/.build/rust-bridge"}
-if [[ -d "$build_dir" ]]; then
-    stage=$(cd "$build_dir" && pwd -P)
-else
-    parent=$(cd "$(dirname "$build_dir")" && pwd -P)
-    stage="$parent/$(basename "$build_dir")"
-fi
-case "$stage" in
-    "$reference"|"$reference"/*)
-        echo "Choose a bridge build directory outside the V4 checkout." >&2
-        exit 2
-        ;;
-esac
-mkdir -p "$stage"
-
-reference_link="$stage/DrawingBotV4"
-if [[ -L "$reference_link" ]]; then
-    if [[ "$(readlink "$reference_link")" != "$reference" ]]; then
-        echo "This build directory uses another V4 checkout. Set DRAWINGBOT_BRIDGE_BUILD_DIR to a new directory." >&2
-        exit 2
-    fi
-else
-    ln -s "$reference" "$reference_link"
-fi
-
+stage=$("$root/scripts/stage-rust-bridge.sh")
 adapter="$stage/adapter"
-mkdir -p "$adapter"
-cp "$bridge/Cargo.toml" "$bridge/Cargo.lock" "$adapter/"
-if [[ ! -L "$adapter/src" ]]; then
-    ln -s "$bridge/src" "$adapter/src"
-fi
-if [[ "$(readlink "$adapter/src")" != "$bridge/src" ]]; then
-    echo "This build directory uses another adapter. Set DRAWINGBOT_BRIDGE_BUILD_DIR to a new directory." >&2
-    exit 2
-fi
-
-# Capture provenance without upgrading dependencies or modifying V4.
-git -C "$reference" rev-parse HEAD > "$stage/reference-commit.txt"
-git -C "$reference" status --porcelain=v1 > "$stage/reference-status.txt"
-(cd "$reference" && shasum -a 256 crates/drawing-engine/{Cargo.toml,Cargo.lock,src/lib.rs,src/main.rs}) \
-    > "$stage/reference-sha256.txt"
+export DRAWINGBOT_ENGINE_PROVENANCE
+DRAWINGBOT_ENGINE_PROVENANCE=$(cat "$stage/provenance.json")
 
 export ENGINE_SEGMENT_SAFETY_BUDGET=500000
 manifest="$adapter/Cargo.toml"

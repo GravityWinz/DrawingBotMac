@@ -1,6 +1,6 @@
 use drawing_engine::{
-    DrawingArea, DrawingPadding, PlotPath, PlotRequest, RasterPolicy, RasterSettings, RescaleMode,
-    plot,
+    DrawingArea, DrawingPadding, PlotPath, PlotRequest, PlotResult, RasterPolicy, RasterSettings,
+    RescaleMode, plot,
 };
 use std::ffi::{CStr, c_char};
 use std::panic::catch_unwind;
@@ -16,6 +16,7 @@ pub enum PlotError {
     SourceUnavailable = 2,
     ResourceLimit = 3,
     EngineFailed = 4,
+    Cancelled = 5,
 }
 
 impl std::fmt::Display for PlotError {
@@ -25,6 +26,7 @@ impl std::fmt::Display for PlotError {
             Self::SourceUnavailable => "Source image could not be opened or decoded",
             Self::ResourceLimit => "Source or geometry exceeds the probe's limits",
             Self::EngineFailed => "The plotting engine did not complete",
+            Self::Cancelled => "The run was canceled",
         })
     }
 }
@@ -55,25 +57,7 @@ impl Plot {
             return Err(PlotError::InvalidInput);
         }
 
-        let source = std::fs::metadata(path).map_err(|_| PlotError::SourceUnavailable)?;
-        if !source.is_file() {
-            return Err(PlotError::SourceUnavailable);
-        }
-        if source.len() > 64 * 1024 * 1024 {
-            return Err(PlotError::ResourceLimit);
-        }
-        let reader = image::io::Reader::open(path).map_err(|_| PlotError::SourceUnavailable)?;
-        let (width, height) = reader
-            .into_dimensions()
-            .map_err(|_| PlotError::SourceUnavailable)?;
-        if width == 0
-            || height == 0
-            || width > 8192
-            || height > 8192
-            || u64::from(width) * u64::from(height) > 32_000_000
-        {
-            return Err(PlotError::ResourceLimit);
-        }
+        validate_source(path)?;
 
         let request = PlotRequest {
             request_version: "1.0".into(),
@@ -109,12 +93,11 @@ impl Plot {
         };
         let result = catch_unwind(|| plot(&request))
             .map_err(|_| PlotError::EngineFailed)?
-            .map_err(|error| match error.code.as_str() {
-                "source_asset_not_found"
-                | "source_asset_open_failed"
-                | "source_asset_decode_failed" => PlotError::SourceUnavailable,
-                _ => PlotError::EngineFailed,
-            })?;
+            .map_err(map_engine_error)?;
+        Self::from_result(result, line_limit)
+    }
+
+    fn from_result(result: PlotResult, line_limit: u32) -> Result<Self, PlotError> {
         if result
             .warnings
             .iter()
@@ -140,6 +123,41 @@ impl Plot {
         })
     }
 }
+
+fn validate_source(path: &str) -> Result<(), PlotError> {
+    let source = std::fs::metadata(path).map_err(|_| PlotError::SourceUnavailable)?;
+    if !source.is_file() {
+        return Err(PlotError::SourceUnavailable);
+    }
+    if source.len() > 64 * 1024 * 1024 {
+        return Err(PlotError::ResourceLimit);
+    }
+    let reader = image::io::Reader::open(path).map_err(|_| PlotError::SourceUnavailable)?;
+    let (width, height) = reader
+        .into_dimensions()
+        .map_err(|_| PlotError::SourceUnavailable)?;
+    if width == 0
+        || height == 0
+        || width > 8192
+        || height > 8192
+        || u64::from(width) * u64::from(height) > 32_000_000
+    {
+        return Err(PlotError::ResourceLimit);
+    }
+    Ok(())
+}
+
+fn map_engine_error(error: drawing_engine::EngineError) -> PlotError {
+    match error.code.as_str() {
+        "source_asset_not_found" | "source_asset_open_failed" | "source_asset_decode_failed" => {
+            PlotError::SourceUnavailable
+        }
+        "native_cancelled" => PlotError::Cancelled,
+        _ => PlotError::EngineFailed,
+    }
+}
+
+mod native;
 
 impl Iterator for Plot {
     type Item = Segment;

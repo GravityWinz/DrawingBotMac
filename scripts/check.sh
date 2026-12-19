@@ -10,6 +10,7 @@ done
 swift build
 scripts/check-source-input.sh
 scripts/check-preview-fixture.sh
+scripts/check-generation.sh
 
 if [[ $# -gt 0 ]]; then
     scripts/check-rust-bridge.sh "$@"
