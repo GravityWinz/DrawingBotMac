@@ -3,6 +3,7 @@ import CoreGraphics
 import ImageIO
 import UniformTypeIdentifiers
 import Darwin
+import CryptoKit
 #if DRAWINGBOT_ENGINE
 import DrawingBotBridge
 #endif
@@ -47,7 +48,9 @@ struct GenerationCheck {
         precondition(controller.candidate == nil && controller.accepted == nil && controller.partial == nil)
         print("Generation lifecycle checks passed.")
 
-        for path in CommandLine.arguments.dropFirst() {
+        let arguments = CommandLine.arguments.dropFirst()
+        let geometryOnly = arguments.first == "--geometry-only"
+        for path in geometryOnly ? arguments.dropFirst() : arguments {
             let request = try makeRequest(DrawingSource.load(URL(fileURLWithPath: path)))
             let controller = GenerationController()
             controller.submit(request)
@@ -58,6 +61,8 @@ struct GenerationCheck {
             }
             print("\(request.source.name): \(result.preview.fixture.strokes.count) strokes, \(result.preview.fixture.segmentCount) segments")
             precondition(result.preview.fixture.segmentCount >= 100_000)
+            print("Geometry SHA-256 \(fingerprint(result.preview.fixture))")
+            if geometryOnly { continue }
             controller.accept()
             try await Task.sleep(for: .seconds(2))
             let baseline = footprint()
@@ -97,6 +102,25 @@ struct GenerationCheck {
             #endif
             controller.close()
         }
+    }
+
+    static func fingerprint(_ fixture: PreviewFixture) -> String {
+        var digest = SHA256()
+        func append<T: FixedWidthInteger>(_ value: T) {
+            var bits = value.littleEndian
+            withUnsafeBytes(of: &bits) { digest.update(bufferPointer: $0) }
+        }
+        for (index, stroke) in fixture.strokes.enumerated() {
+            for (offset, segment) in stroke.segments.enumerated() {
+                append(segment.x1.bitPattern)
+                append(segment.y1.bitPattern)
+                append(segment.x2.bitPattern)
+                append(segment.y2.bitPattern)
+                append(UInt32(index))
+                append(UInt32(offset))
+            }
+        }
+        return digest.finalize().map { String(format: "%02x", $0) }.joined()
     }
 
     static func footprint() -> UInt64 {
