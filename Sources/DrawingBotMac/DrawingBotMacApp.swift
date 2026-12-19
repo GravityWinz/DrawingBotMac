@@ -18,16 +18,18 @@ private struct Workspace: View {
     }
 
     @ViewState private var tab = Tab.source
+    @StateObject private var generation = GenerationController()
 
     var body: some View {
         TabView(selection: $tab) {
-            SourceInspector(isActive: tab == .source)
+            SourceInspector(isActive: tab == .source, generation: generation)
                 .tabItem { Label("Source Image", systemImage: "photo") }
                 .tag(Tab.source)
             PreviewWindow(isActive: tab == .preview)
                 .tabItem { Label("Drawing Preview", systemImage: "scribble") }
                 .tag(Tab.preview)
         }
+        .onDisappear { generation.close() }
     }
 }
 

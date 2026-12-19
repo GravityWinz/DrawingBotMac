@@ -8,8 +8,9 @@ native redesign.
 ## Current state
 
 The macOS app can open a source image, configure Sketch Lines, and inspect stored
-fixture geometry with pan, zoom, and a source overlay. A development bridge probe
-calls Sketch Lines from Swift. App generation and cancellation, SVG export, and
+fixture geometry with pan, zoom, and a source overlay. With the sibling engine
+available, the app generates Sketch Lines in the background, displays a provisional
+preview, and supports cancellation and explicit drawing acceptance. SVG export and
 project saving are planned.
 
 ## Build and run
@@ -42,12 +43,32 @@ aspect ratio preserved. The transform maps image edges through that fitted
 rectangle to millimetres measured from the top-left of the page.
 The engine profile records an import DPI of 150. For engine input, upright
 sources retain their encoded bytes. Other orientations use a full-resolution
-upright PNG prepared from the original on demand. The engine result will
-supply the authoritative raster once app generation is connected.
+upright PNG prepared from the original on demand. The completed engine result supplies the authoritative working raster.
 
 Run `scripts/check.sh` for the public-source build and input checks. To
 include reference photos in the input check, pass them to
 `scripts/check-source-input.sh`.
+
+## Generate a drawing
+
+Install a macOS Rust toolchain with Cargo, rustfmt and Clippy and make the
+authorized DrawingBotV4 checkout available. From the repository root, run
+
+```sh
+scripts/run-engine.sh
+```
+
+For a checkout at another path, set `DRAWINGBOT_V4_CHECKOUT` to its location.
+Open a source image, configure Sketch Lines, then choose **Generate** in the
+Drawing section. **Restart** replaces a running job after cooperative cleanup.
+**Cancel** abandons it. Choose **Accept Drawing** after a completed candidate to
+retain it for future export and saving. Subsequent failures or cancellation
+preserve the accepted drawing. Switch between the source and drawing using the
+preview selector. Generation runs with a snapshot of the submitted settings.
+
+The engine build copies the local reference crate into the ignored build directory
+and adds cancellation checkpoints. The source checkout stays intact. See the
+[bridge audit](docs/RUST_BRIDGE_AUDIT.md) for build provenance and limitations.
 
 ## Preview a drawing fixture
 
@@ -67,9 +88,9 @@ developer input format for the preview, with project opening tracked separately.
 See [the prototype plan](docs/PROTOTYPE_PLAN.md) and
 [the recorded engine baseline](docs/engine-reference.json).
 
-The SwiftUI shell builds independently. The development bridge probe builds
-the sibling Rust library through a relative Cargo path dependency, and links it
-into a standalone Swift executable. It runs locally without an API process.
+The SwiftUI shell builds independently. The engine-enabled app and development
+bridge probes link the sibling Rust library through a relative Cargo path
+dependency. They run locally without an API process.
 See [bridge build and comparison](docs/RUST_BRIDGE_AUDIT.md) for prerequisites,
 checkout overrides, and limitations.
 
