@@ -146,8 +146,10 @@ final class GenerationController: ObservableObject {
         let generate = self.generate
         let task = Task.detached(priority: .userInitiated) {
             defer { updates.finish() }
-            return try generate(request) { update in
-                updates.publish(update)
+            return try autoreleasepool {
+                try generate(request) { update in
+                    updates.publish(update)
+                }
             }
         }
         invalidated = false
