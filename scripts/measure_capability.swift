@@ -42,6 +42,7 @@ struct CapabilityCheck {
         var digest: String?
         var expectedSegments = 0
         var expectedStrokes = 0
+        var geometryPayloadBytes = 0
         var generationTimes: [Double] = []
 
         for run in 0...5 {
@@ -77,6 +78,13 @@ struct CapabilityCheck {
             digest = fingerprint
             expectedSegments = candidate.preview.fixture.segmentCount
             expectedStrokes = candidate.preview.fixture.strokes.count
+            let identifiers = candidate.preview.fixture.strokes.reduce(0) {
+                $0 + $1.id.utf8.count + ($1.groupId?.utf8.count ?? 0)
+            }
+            let batchCount = (expectedSegments + 4095) / 4096 + 1
+            geometryPayloadBytes = expectedSegments * MemoryLayout<DBMSegment>.stride
+                + identifiers + expectedStrokes * 2 * MemoryLayout<DBMBytes>.stride
+                + MemoryLayout<DBMPlotInfo>.stride + batchCount * MemoryLayout<Int>.stride
             guard expectedSegments >= 100_000 else { throw Failure("Large drawing target missed") }
             state.restore(restored)
             signposter.endInterval("Complete run", interval)
@@ -124,7 +132,7 @@ struct CapabilityCheck {
         try await Task.sleep(for: .seconds(2))
         let retained = sample.current
         let sorted = latencies.sorted()
-        print("summary strokes=\(expectedStrokes) segments=\(expectedSegments) endpoint_records=\(expectedSegments * 2) packed_endpoint_bytes=\(expectedSegments * 32) segment_record_bytes=\(expectedSegments * 40) idle_bytes=\(idle) peak_bytes=\(peak) accepted_baseline_bytes=\(acceptedBaseline) cancel_peak_bytes=\(sample.peak) retained_bytes=\(retained) generation_median_ms=\(generationTimes.sorted()[2]) cancellation_count=\(latencies.count) cancellation_p95_ms=\(sorted.isEmpty ? 0 : sorted[Int(ceil(Double(sorted.count) * 0.95)) - 1]) cancellation_max_ms=\(sorted.last ?? 0)")
+        print("summary strokes=\(expectedStrokes) segments=\(expectedSegments) endpoint_records=\(expectedSegments * 2) packed_endpoint_bytes=\(expectedSegments * 32) segment_record_bytes=\(expectedSegments * 40) geometry_payload_bytes=\(geometryPayloadBytes) idle_bytes=\(idle) peak_bytes=\(peak) accepted_baseline_bytes=\(acceptedBaseline) cancel_peak_bytes=\(sample.peak) retained_bytes=\(retained) generation_median_ms=\(generationTimes.sorted()[2]) cancellation_count=\(latencies.count) cancellation_p95_ms=\(sorted.isEmpty ? 0 : sorted[Int(ceil(Double(sorted.count) * 0.95)) - 1]) cancellation_max_ms=\(sorted.last ?? 0)")
         fflush(nil)
         if let drawing = state.accepted {
             try await seedCancellations(source: source, configuration: configuration, accepted: drawing)

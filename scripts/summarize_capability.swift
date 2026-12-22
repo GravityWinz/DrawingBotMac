@@ -1,5 +1,6 @@
 import Foundation
 
+guard CommandLine.arguments.count == 2 else { fatalError("Usage: summarize_capability.swift signposts.xml") }
 let url = URL(filePath: CommandLine.arguments[1])
 let document = try XMLDocument(contentsOf: url, options: [.nodeLoadExternalEntitiesNever])
 var definitions: [String: String] = [:]
@@ -29,8 +30,8 @@ for row in try document.nodes(forXPath: "//node/row") {
         times[name, default: []].append(Double(stamp - start) / 1e6)
     }
 }
-for name in ["Complete run", "Engine computation", "Geometry transfer", "Cancel request to terminal"] {
+for name in ["Complete run", "Engine computation", "Geometry transfer", "Cancel request to terminal", "Seed cancel request to terminal"] {
     let measurements = times[name, default: []]
-    let observed = (name == "Cancel request to terminal") ? measurements : Array(measurements.prefix(6).dropFirst())
+    let observed = name.contains("cancel request") || name == "Cancel request to terminal" ? measurements : Array(measurements.prefix(6).dropFirst())
     print("\(name): \(observed)")
 }
