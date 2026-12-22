@@ -3,6 +3,7 @@ import Foundation
 import PackageDescription
 
 let archive = ProcessInfo.processInfo.environment["DRAWINGBOT_ENGINE_ARCHIVE"]
+let svgArchive = ProcessInfo.processInfo.environment["DRAWINGBOT_SVG_ARCHIVE"]
 
 let package = Package(
     name: "DrawingBotMac",
@@ -10,11 +11,12 @@ let package = Package(
     products: [.executable(name: "DrawingBotMac", targets: ["DrawingBotMac"])],
     targets: [
         .systemLibrary(name: "DrawingBotBridge", path: "Engine/Bridge/include"),
+        .systemLibrary(name: "DrawingBotSVG", path: "Engine/SVG/include"),
         .executableTarget(
             name: "DrawingBotMac",
-            dependencies: archive == nil ? [] : ["DrawingBotBridge"],
-            swiftSettings: archive == nil ? [] : [.define("DRAWINGBOT_ENGINE")],
-            linkerSettings: archive.map { [.unsafeFlags([$0])] } ?? []
+            dependencies: (archive == nil ? [] : ["DrawingBotBridge"]) + (svgArchive == nil ? [] : ["DrawingBotSVG"]),
+            swiftSettings: (archive == nil ? [] : [.define("DRAWINGBOT_ENGINE")]) + (svgArchive == nil ? [] : [.define("DRAWINGBOT_SVG")]),
+            linkerSettings: [archive, svgArchive].compactMap { $0 }.map { .unsafeFlags([$0]) }
         ),
     ]
 )
