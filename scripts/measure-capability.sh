@@ -21,6 +21,14 @@ swiftc -swift-version 6 -O -D DRAWINGBOT_ENGINE -D DRAWINGBOT_SVG -D DRAWINGBOT_
     Sources/DrawingBotMac/{DrawingSource,SketchLinesConfiguration,PreviewFixture,StrokePreview,Generation,NativeGeneration,SVGExport,ProjectDocument}.swift \
     scripts/measure_capability.swift "$stage/target/c/release/libdrawingbot_native_bridge.a" \
     .build/svg/release/libdrawingbot_svg.a .build/project/release/libdrawingbot_project.a -o "$output/measure-capability"
+# VM Tracker inspects the scratch process. Sign this benchmark executable
+# with the debugger entitlement, scoped to this local artifact.
+cat > "$output/trace-entitlements.plist" <<'PLIST'
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict><key>com.apple.security.get-task-allow</key><true/></dict></plist>
+PLIST
+codesign --force --sign - --entitlements "$output/trace-entitlements.plist" "$output/measure-capability"
 {
     sw_vers
     sysctl -n hw.model hw.memsize machdep.cpu.brand_string
@@ -31,9 +39,13 @@ swiftc -swift-version 6 -O -D DRAWINGBOT_ENGINE -D DRAWINGBOT_SVG -D DRAWINGBOT_
     cat "$stage/provenance.json"
     cat "$stage/reference-status.txt"
 } > "$output/environment.txt"
+trace_status=0
 caffeinate -d xcrun xctrace record --instrument os_signpost --instrument 'VM Tracker' \
-    --time-limit 240s --output "$output/capability.trace" --target-stdout "$output/measurements.log" \
-    --launch -- "$output/measure-capability" "$source" "$output"
+    --time-limit 600s --output "$output/capability.trace" --target-stdout "$output/measurements.log" \
+    --launch -- "$output/measure-capability" "$source" "$output" || trace_status=$?
+printf '%s\n' "$trace_status" > "$output/trace-exit-status.txt"
 grep '^summary ' "$output/measurements.log"
 xcrun xctrace export --input "$output/capability.trace" \
     --xpath "/trace-toc/run/data/table[@schema='os-signpost']" --output "$output/signposts.xml"
+swift scripts/summarize_capability.swift "$output/signposts.xml" | tee "$output/intervals.txt"
+exit "$trace_status"

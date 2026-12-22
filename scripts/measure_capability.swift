@@ -77,6 +77,7 @@ struct CapabilityCheck {
                 try $0.resourceValues(forKeys: [.fileSizeKey]).fileSize ?? 0
             }
             print("run=\(run) generation_ms=\(generationTime) export_and_hash_ms=\(exportTime) project_roundtrip_ms=\(projectTime) svg_bytes=\(sizes[0]) project_bytes=\(sizes[1]) sha256=\(fingerprint)")
+            fflush(nil)
         }
         sample.record()
         let peak = sample.peak
@@ -110,11 +111,13 @@ struct CapabilityCheck {
                 }
             }
             print("cancel_stage=\(stage.rawValue) observed=\(observed)")
+            fflush(nil)
         }
         try await Task.sleep(for: .seconds(2))
         let retained = sample.current
         let sorted = latencies.sorted()
         print("summary strokes=\(expectedStrokes) segments=\(expectedSegments) endpoint_records=\(expectedSegments * 2) packed_endpoint_bytes=\(expectedSegments * 32) segment_record_bytes=\(expectedSegments * 40) idle_bytes=\(idle) peak_bytes=\(peak) accepted_baseline_bytes=\(acceptedBaseline) cancel_peak_bytes=\(sample.peak) retained_bytes=\(retained) generation_median_ms=\(generationTimes.sorted()[2]) cancellation_count=\(latencies.count) cancellation_p95_ms=\(sorted.isEmpty ? 0 : sorted[Int(ceil(Double(sorted.count) * 0.95)) - 1]) cancellation_max_ms=\(sorted.last ?? 0)")
+        fflush(nil)
         state.close()
     }
 
