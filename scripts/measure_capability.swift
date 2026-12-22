@@ -4,13 +4,14 @@ import Foundation
 import Darwin
 import CryptoKit
 import os
+import DrawingBotBridge
 
 private let signposter = OSSignposter(subsystem: "DrawingBotMac", category: "Capability")
 
 @main
 struct CapabilityCheck {
     @MainActor static func main() async throws {
-        guard CommandLine.arguments.count == 3 else { throw Failure("Expected source and output folder") }
+        guard (3...4).contains(CommandLine.arguments.count) else { throw Failure("Expected source and output folder") }
         let input = URL(filePath: CommandLine.arguments[1])
         let output = URL(filePath: CommandLine.arguments[2])
         let project = output.appending(path: "accepted.drawingbot.json")
@@ -31,6 +32,13 @@ struct CapabilityCheck {
         let source = try DrawingSource.load(input)
         let settings = Dictionary(uniqueKeysWithValues: SketchLinesConfiguration.Setting.allCases.map { ($0, String($0.initial)) })
         let configuration = try SketchLinesConfiguration(values: settings, width: "594", height: "420", margin: "10", penWidth: "0.20")
+        if CommandLine.arguments.last == "--seed-only" {
+            // Load the acceptance from the completed benchmark. No generator is
+            // needed to establish this baseline.
+            let accepted = try await Task.detached { try ProjectStore.open(project) }.value
+            try await seedCancellations(source: source, configuration: configuration, accepted: accepted)
+            return
+        }
         var digest: String?
         var expectedSegments = 0
         var expectedStrokes = 0
@@ -118,6 +126,43 @@ struct CapabilityCheck {
         let sorted = latencies.sorted()
         print("summary strokes=\(expectedStrokes) segments=\(expectedSegments) endpoint_records=\(expectedSegments * 2) packed_endpoint_bytes=\(expectedSegments * 32) segment_record_bytes=\(expectedSegments * 40) idle_bytes=\(idle) peak_bytes=\(peak) accepted_baseline_bytes=\(acceptedBaseline) cancel_peak_bytes=\(sample.peak) retained_bytes=\(retained) generation_median_ms=\(generationTimes.sorted()[2]) cancellation_count=\(latencies.count) cancellation_p95_ms=\(sorted.isEmpty ? 0 : sorted[Int(ceil(Double(sorted.count) * 0.95)) - 1]) cancellation_max_ms=\(sorted.last ?? 0)")
         fflush(nil)
+        if let drawing = state.accepted {
+            try await seedCancellations(source: source, configuration: configuration, accepted: drawing)
+        }
+        state.close()
+    }
+
+    @MainActor static func seedCancellations(source: DrawingSource, configuration: SketchLinesConfiguration,
+                                             accepted: AcceptedDrawing) async throws {
+        let checkpoint = CheckpointObservation()
+        let state = GenerationController { request, publish in
+            try NativeGeneration.run(request, publish: publish, observeCheckpoint: { checkpoint.update($0) })
+        }
+        state.restore(accepted)
+        var observed = 0
+        for _ in 0..<10 where observed < 5 {
+            checkpoint.update(0)
+            state.submit(.init(source: source, configuration: configuration))
+            let deadline = ContinuousClock.now.advanced(by: .seconds(60))
+            while state.isWorking {
+                if checkpoint.stage == UInt32(DBM_SEED_SEARCH) {
+                    let start = ContinuousClock.now
+                    let interval = signposter.beginInterval("Seed cancel request to terminal", id: signposter.makeSignpostID())
+                    state.cancel()
+                    try await terminal(state)
+                    signposter.endInterval("Seed cancel request to terminal", interval)
+                    guard state.accepted?.runId == accepted.runId && state.candidate == nil else { throw Failure("Acceptance changed on seed cancel") }
+                    print("cancel_stage=Seed search latency_ms=\(milliseconds(start.duration(to: .now)))")
+                    fflush(nil)
+                    observed += 1
+                    break
+                }
+                guard ContinuousClock.now < deadline else { throw Failure("Seed stage timeout") }
+                try await Task.sleep(for: .microseconds(100))
+            }
+        }
+        print("cancel_stage=Seed search observed=\(observed)")
+        fflush(nil)
         state.close()
     }
 
@@ -171,4 +216,13 @@ struct CapabilityCheck {
     }
     func record() { peak = max(peak, current) }
     func reset() { peak = current }
+}
+
+
+// Only used for targeted measurements. Normal generation supplies no observer.
+private final class CheckpointObservation: @unchecked Sendable {
+    private let lock = NSLock()
+    private var current: UInt32 = 0
+    var stage: UInt32 { lock.withLock { current } }
+    func update(_ stage: UInt32) { lock.withLock { current = stage } }
 }
