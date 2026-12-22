@@ -327,11 +327,10 @@ fn validate_settings<'de, D: Deserializer<'de>>(decoder: D) -> Result<(), D::Err
                 match scalar {
                     serde_json::Value::Bool(_) | serde_json::Value::String(_) => (),
                     serde_json::Value::Number(n) => {
-                        if let Some(n) = n.as_i64() {
-                            if !(-MAX_SAFE_INTEGER..=MAX_SAFE_INTEGER).contains(&n) {
-                                return Err(de::Error::custom("unsafe integer"));
-                            }
-                        } else if n.as_u64().is_some() {
+                        let value = n
+                            .as_f64()
+                            .ok_or_else(|| de::Error::custom("invalid number"))?;
+                        if value.fract() == 0.0 && value.abs() > MAX_SAFE_INTEGER as f64 {
                             return Err(de::Error::custom("unsafe integer"));
                         }
                     }

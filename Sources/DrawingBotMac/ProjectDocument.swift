@@ -16,6 +16,19 @@ struct ProjectDocument: Codable, Sendable {
         let engineProvenance: EngineProvenance
         let workingRaster: Raster
         let strokes: [Stroke]
+
+        enum CodingKeys: String, CodingKey {
+            case runId, input, engineProvenance, workingRaster, strokes
+        }
+
+        func encode(to encoder: Encoder) throws {
+            var values = encoder.container(keyedBy: CodingKeys.self)
+            try values.encode(runId.uuidString.lowercased(), forKey: .runId)
+            try values.encode(input, forKey: .input)
+            try values.encode(engineProvenance, forKey: .engineProvenance)
+            try values.encode(workingRaster, forKey: .workingRaster)
+            try values.encode(strokes, forKey: .strokes)
+        }
     }
 
     struct Input: Codable, Sendable {
