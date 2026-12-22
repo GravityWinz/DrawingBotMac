@@ -94,7 +94,11 @@ The [native capability benchmark](docs/NATIVE_BENCHMARKS.md) documents the separ
   `DRAWINGBOT_ENGINE_ARCHIVE` set to the built native archive, pass the Mountain
   and Parrot images to measure repeated actual job cancellations.
 
-Automated checks cover the preview fixture reader and the generation controller. App presentation timing and
+- `scripts/check-svg.sh [geometry.json ...]` — test the independent Rust SVG
+  core and Swift-linked XML, physical dimensions, endpoint and pen order checks.
+  Pass measured fixture geometry paths for representative large export checks.
+
+Automated checks cover the preview fixture reader, generation controller and SVG export. App presentation timing and
 persistence are separate checks. The private V4 source dependency requires an authorized checkout for bridge
 checks. Keep this inventory current when adding verification tooling.
 

@@ -1,4 +1,5 @@
 import SwiftUI
+import UniformTypeIdentifiers
 
 // The property wrapper works with Command Line Tools that omit SwiftUI macros.
 private typealias InspectorState<Value> = SwiftUI.State<Value>
@@ -19,6 +20,8 @@ struct SourceInspector: View {
     @InspectorState private var height = "297"
     @InspectorState private var margin = "10"
     @InspectorState private var penWidth = "0.35"
+    @InspectorState private var exporting = false
+    @InspectorState private var exportError: String?
     @InspectorState private var showDrawing = false
     @InspectorState private var magnification = 1.0
 
@@ -93,6 +96,8 @@ struct SourceInspector: View {
                 Button("Open Image", systemImage: "photo") { choosingSource = true }
                     .keyboardShortcut("o")
                     .disabled(loading)
+                Button("Export Accepted SVG", systemImage: "square.and.arrow.up", action: exportSVG)
+                    .disabled(generation.accepted == nil || exporting || !SVGExport.available)
             }
         }
         .overlay {
@@ -104,6 +109,12 @@ struct SourceInspector: View {
             set: { if !$0 { importError = nil } }
         )) {} message: {
             Text(importError ?? "")
+        }
+        .alert("Unable to Export SVG", isPresented: Binding(
+            get: { exportError != nil },
+            set: { if !$0 { exportError = nil } }
+        )) {} message: {
+            Text(exportError ?? "")
         }
         .onDisappear { importTask?.cancel() }
     }
@@ -170,6 +181,32 @@ struct SourceInspector: View {
         showDrawing = true
         magnification = 1
         generation.submit(.init(source: source, configuration: configuration))
+    }
+
+    @MainActor
+    private func exportSVG() {
+        guard let accepted = generation.accepted, let window = NSApp.keyWindow, !exporting else { return }
+        let fixture = accepted.preview.fixture
+        let panel = NSSavePanel()
+        panel.allowedContentTypes = [.svg]
+        panel.nameFieldStringValue = URL(filePath: accepted.request.source.name).deletingPathExtension().lastPathComponent + ".svg"
+        exporting = true
+        panel.beginSheetModal(for: window) { response in
+            guard response == .OK, let url = panel.url else {
+                exporting = false
+                return
+            }
+            Task { @MainActor in
+                defer { exporting = false }
+                do {
+                    try await Task.detached(priority: .userInitiated) {
+                        try SVGExport.write(fixture, to: url)
+                    }.value
+                } catch {
+                    exportError = error.localizedDescription
+                }
+            }
+        }
     }
 
     private var configuration: Result<SketchLinesConfiguration, Error> {
