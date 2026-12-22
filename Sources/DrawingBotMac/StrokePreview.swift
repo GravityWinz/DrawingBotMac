@@ -12,7 +12,7 @@ struct StrokePreview: Sendable {
 
     init(fixture: PreviewFixture) throws {
         self.fixture = fixture
-        let pen = fixture.pen.widthMm
+        let pen = fixture.pens.map(\.widthMm).max() ?? 0
         // Include the round caps at the paper edges. This bitmap is display-only.
         layerBounds = CGRect(x: 0, y: 0, width: fixture.paper.width, height: fixture.paper.height)
             .insetBy(dx: -pen / 2, dy: -pen / 2)
@@ -32,40 +32,42 @@ struct StrokePreview: Sendable {
                   bytesPerRow: 0, space: space, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
               )
         else { throw PreviewError.strokeLayer }
-        let hex = UInt32(fixture.pen.color.dropFirst(), radix: 16) ?? 0
         context.translateBy(x: 0, y: Double(height))
         context.scaleBy(x: Double(width) / bounds.width, y: -Double(height) / bounds.height)
         context.translateBy(x: -bounds.minX, y: -bounds.minY)
-        context.setStrokeColor(
-            red: Double((hex >> 16) & 0xff) / 255,
-            green: Double((hex >> 8) & 0xff) / 255,
-            blue: Double(hex & 0xff) / 255,
-            alpha: 1
-        )
-        context.setLineWidth(pen)
         context.setLineCap(.round)
         context.setLineJoin(.round)
 
-        var count = 0
-        for stroke in fixture.strokes {
-            try Task.checkCancellation()
-            if count > 0, count + stroke.segments.count > 4096 {
-                context.strokePath()
-                count = 0
-            }
-            var previous: CGPoint?
-            for segment in stroke.segments {
-                let start = CGPoint(x: segment.x1, y: segment.y1)
-                let end = CGPoint(x: segment.x2, y: segment.y2)
-                if start != previous {
-                    context.move(to: start)
+        for pen in fixture.pens {
+            let hex = UInt32(pen.color.dropFirst(), radix: 16) ?? 0
+            context.setStrokeColor(
+                red: Double((hex >> 16) & 0xff) / 255,
+                green: Double((hex >> 8) & 0xff) / 255,
+                blue: Double(hex & 0xff) / 255,
+                alpha: 1
+            )
+            context.setLineWidth(pen.widthMm)
+            var count = 0
+            for stroke in fixture.strokes where (stroke.penId ?? fixture.pen.id) == pen.id {
+                try Task.checkCancellation()
+                if count > 0, count + stroke.segments.count > 4096 {
+                    context.strokePath()
+                    count = 0
                 }
-                context.addLine(to: end)
-                previous = end
+                var previous: CGPoint?
+                for segment in stroke.segments {
+                    let start = CGPoint(x: segment.x1, y: segment.y1)
+                    let end = CGPoint(x: segment.x2, y: segment.y2)
+                    if start != previous {
+                        context.move(to: start)
+                    }
+                    context.addLine(to: end)
+                    previous = end
+                }
+                count += stroke.segments.count
             }
-            count += stroke.segments.count
+            if count > 0 { context.strokePath() }
         }
-        if count > 0 { context.strokePath() }
         guard let image = context.makeImage() else { throw PreviewError.strokeLayer }
         strokeLayer = image
     }
@@ -144,19 +146,12 @@ extension PreviewFixture {
     // Mirror V4's content fit and working-index to paper transform for the overlay.
     var sourcePlacementOnPaper: CGRect {
         let raster = workingImage
-        let fit = min(
-            Double(raster.plottableWidthPx) / Double(raster.sourceWidthPx),
-            Double(raster.plottableHeightPx) / Double(raster.sourceHeightPx)
-        )
-        let width = max(1, Int((Double(raster.sourceWidthPx) * fit).rounded()))
-        let height = max(1, Int((Double(raster.sourceHeightPx) * fit).rounded()))
-        let x = raster.clipLeftPx + (raster.plottableWidthPx - width) / 2
-        let y = raster.clipTopPx + (raster.plottableHeightPx - height) / 2
+        let rect = raster.imageRect
         let scaleX = paper.width / Double(max(1, raster.widthPx - 1))
         let scaleY = paper.height / Double(max(1, raster.heightPx - 1))
         return CGRect(
-            x: (Double(x) - 0.5) * scaleX, y: (Double(y) - 0.5) * scaleY,
-            width: Double(width) * scaleX, height: Double(height) * scaleY
+            x: (Double(rect.x) - 0.5) * scaleX, y: (Double(rect.y) - 0.5) * scaleY,
+            width: Double(rect.width) * scaleX, height: Double(rect.height) * scaleY
         )
     }
 

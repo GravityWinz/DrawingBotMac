@@ -10,8 +10,9 @@ native redesign.
 The macOS app can open a source image, configure Sketch Lines, and inspect stored
 fixture geometry with pan, zoom, and a source overlay. With the sibling engine
 available, the app generates Sketch Lines in the background, displays a provisional
-preview, and supports cancellation, explicit drawing acceptance, and physically
-sized SVG export. Project saving is planned.
+preview, and supports cancellation and explicit drawing acceptance. Accepted
+drawings can be exported to physically sized SVG, saved to local projects
+and reopened without a generator.
 
 ## Build and run
 
@@ -87,6 +88,39 @@ write error leaves the accepted result available. The exporter enforces the
 v1 geometry and identifier limits and a 256 MiB SVG ceiling. Export does not
 perform path optimization. Run `scripts/check-svg.sh` with Cargo available
 to check the standalone Rust writer and Swift-linked XML/geometry round trip.
+
+## Save and reopen projects
+
+Choose **Save Accepted Project** in the toolbar after accepting a drawing.
+The app stores the original encoded source image, resolved input settings,
+generator and optional preset versions, seed, physical page, ordered pens,
+engine provenance, fitted raster placement and original directed segments in
+a single version-1 JSON file. The file includes inline source bytes.
+
+**Open Project** restores that snapshot directly, including drawings made
+with unavailable methods. For supported Sketch Lines settings, the inspector
+restores editable fields. Other historical settings remain visible. A new
+run requires an explicit Generate action. To open and save projects with
+the portable project and SVG cores with the Swift interface, use
+
+```sh
+scripts/run-project.sh
+```
+
+The reader validates the v1 envelope and fields in Rust before allocating
+retained geometry and verifies source metadata against the decoded image.
+Files exceeding 256 MiB or containing unsupported versions, missing
+required data, corrupt geometry or mismatched source bytes are rejected.
+Saving writes a private temporary sibling, flushes and closes it, then
+atomically renames it over the destination. Failed saves clean the temporary
+file where possible. An interrupted process may leave a hidden temporary
+file; reopening always uses the selected project file. V1 is the only
+supported version. Migration, variants and interrupted-generation recovery
+belong to later work.
+
+Run `scripts/check-project.sh` for Rust validation and Swift round-trip checks.
+To check representative generated projects, provide the built native engine
+archive through `DRAWINGBOT_ENGINE_ARCHIVE` and pass reference JPEG paths.
 
 ## Preview a drawing fixture
 
