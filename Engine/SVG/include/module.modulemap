@@ -1,0 +1,4 @@
+module DrawingBotSVG {
+    header "DrawingBotSVG.h"
+    export *
+}
