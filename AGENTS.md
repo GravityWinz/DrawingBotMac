@@ -94,7 +94,13 @@ The [native capability benchmark](docs/NATIVE_BENCHMARKS.md) documents the separ
   `DRAWINGBOT_ENGINE_ARCHIVE` set to the built native archive, pass the Mountain
   and Parrot images to measure repeated actual job cancellations.
 
-Automated checks cover the preview fixture reader and the generation controller. App presentation timing and
+- `scripts/run-project.sh` — launch with the portable project core and no
+  reference generator dependency.
+- `scripts/check-project.sh [source.jpg ...]` — validate v1 persistence,
+  round trips and failure paths. Provide `DRAWINGBOT_ENGINE_ARCHIVE` for
+  representative generated-drawing round trips.
+
+Automated checks cover the preview fixture reader, generation controller and project persistence. App presentation timing and
 persistence are separate checks. The private V4 source dependency requires an authorized checkout for bridge
 checks. Keep this inventory current when adding verification tooling.
 

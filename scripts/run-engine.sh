@@ -10,6 +10,8 @@ export CARGO_TARGET_DIR="$stage/target/c"
 cargo build --manifest-path "$stage/adapter/Cargo.toml" --locked --release --lib
 
 export DRAWINGBOT_ENGINE_ARCHIVE="$CARGO_TARGET_DIR/release/libdrawingbot_native_bridge.a"
+CARGO_TARGET_DIR="$root/.build/project" cargo build --manifest-path Engine/Project/Cargo.toml --locked --release
+export DRAWINGBOT_PROJECT_ARCHIVE="$root/.build/project/release/libdrawingbot_project.a"
 if [[ ${1:-} == --build ]]; then
     shift
     exec swift build "$@"
