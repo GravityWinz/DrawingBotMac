@@ -11,8 +11,8 @@ The macOS app can open a source image, configure Sketch Lines, and inspect store
 fixture geometry with pan, zoom, and a source overlay. With the sibling engine
 available, the app generates Sketch Lines in the background, displays a provisional
 preview, and supports cancellation and explicit drawing acceptance. Accepted
-drawings can be saved to local projects and reopened without a generator. SVG
-export is tracked separately.
+drawings can be exported to physically sized SVG, saved to local projects
+and reopened without a generator.
 
 ## Build and run
 
@@ -71,6 +71,24 @@ The engine build copies the local reference crate into the ignored build directo
 and adds cancellation checkpoints. The source checkout stays intact. See the
 [bridge audit](docs/RUST_BRIDGE_AUDIT.md) for build provenance and limitations.
 
+## Export an accepted drawing
+
+Choose **Accept Drawing** after generation, then **Export Accepted SVG** in
+the toolbar. The export uses the accepted snapshot even if another generation
+is in progress or a completed candidate is visible. Choose a destination in
+the native save dialog. The SVG has millimetre width and height, a matching
+viewBox, and vector paths grouped by pen with the original segment coordinates
+and direction. Discontinuous segments become separate subpaths. The file has a
+transparent background, round stroke caps and joins, and no embedded source
+image or viewport transforms. The current generator supplies one pen. The
+portable writer also verifies multiple pen groups against the project fixture.
+
+The export writes atomically after serialization. Canceling the dialog or a
+write error leaves the accepted result available. The exporter enforces the
+v1 geometry and identifier limits and a 256 MiB SVG ceiling. Export does not
+perform path optimization. Run `scripts/check-svg.sh` with Cargo available
+to check the standalone Rust writer and Swift-linked XML/geometry round trip.
+
 ## Save and reopen projects
 
 Choose **Save Accepted Project** in the toolbar after accepting a drawing.
@@ -83,7 +101,7 @@ a single version-1 JSON file. The file includes inline source bytes.
 with unavailable methods. For supported Sketch Lines settings, the inspector
 restores editable fields. Other historical settings remain visible. A new
 run requires an explicit Generate action. To open and save projects with
-only the portable project core and Swift interface, use
+the portable project and SVG cores with the Swift interface, use
 
 ```sh
 scripts/run-project.sh

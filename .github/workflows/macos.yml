@@ -12,14 +12,28 @@ permissions:
 jobs:
   swift:
     name: Swift build and script syntax
-    runs-on: macos-15
+    runs-on: macos-15-intel
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
           persist-credentials: false
       - run: scripts/check.sh
+      - run: scripts/check-svg.sh
       - run: scripts/check-project.sh
+
+  portable-svg:
+    name: Rust SVG core (${{ matrix.os }})
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - run: cargo test --manifest-path Engine/SVG/Cargo.toml --locked
 
   portable-project:
     name: Rust project core (${{ matrix.os }})

@@ -12,6 +12,8 @@ struct SourceInspector: View {
     @InspectorState private var importTask: Task<Void, Never>?
     @InspectorState private var loading = false
     @InspectorState private var projectTask: Task<Void, Never>?
+    @InspectorState private var exporting = false
+    @InspectorState private var exportError: String?
     @InspectorState private var projectBusy = false
     @InspectorState private var projectError: String?
     @InspectorState private var openedInput: ProjectDocument.Input?
@@ -110,11 +112,13 @@ struct SourceInspector: View {
             if isActive {
                 Button("Open Image", systemImage: "photo") { choosingSource = true }
                     .keyboardShortcut("o")
-                    .disabled(loading || projectBusy)
+                    .disabled(loading || projectBusy || exporting)
                 Button("Open Project", systemImage: "folder", action: openProject)
-                    .disabled(loading || projectBusy || !ProjectStore.available)
+                    .disabled(loading || projectBusy || exporting || !ProjectStore.available)
                 Button("Save Accepted Project", systemImage: "square.and.arrow.down", action: saveProject)
-                    .disabled(generation.accepted == nil || projectBusy || !ProjectStore.available)
+                    .disabled(generation.accepted == nil || projectBusy || exporting || !ProjectStore.available)
+                Button("Export Accepted SVG", systemImage: "square.and.arrow.up", action: exportSVG)
+                    .disabled(generation.accepted == nil || exporting || projectBusy || !SVGExport.available)
             }
         }
         .overlay {
@@ -132,6 +136,12 @@ struct SourceInspector: View {
             set: { if !$0 { projectError = nil } }
         )) {} message: {
             Text(projectError ?? "")
+        }
+        .alert("Unable to Export SVG", isPresented: Binding(
+            get: { exportError != nil },
+            set: { if !$0 { exportError = nil } }
+        )) {} message: {
+            Text(exportError ?? "")
         }
         .onDisappear {
             importTask?.cancel()
@@ -201,6 +211,32 @@ struct SourceInspector: View {
         showDrawing = true
         magnification = 1
         generation.submit(.init(source: source, configuration: configuration))
+    }
+
+    @MainActor
+    private func exportSVG() {
+        guard let accepted = generation.accepted, let window = NSApp.keyWindow, !exporting, !projectBusy else { return }
+        let fixture = accepted.preview.fixture
+        let panel = NSSavePanel()
+        panel.allowedContentTypes = [.svg]
+        panel.nameFieldStringValue = URL(filePath: accepted.source.name).deletingPathExtension().lastPathComponent + ".svg"
+        exporting = true
+        panel.beginSheetModal(for: window) { response in
+            guard response == .OK, let url = panel.url else {
+                exporting = false
+                return
+            }
+            Task { @MainActor in
+                defer { exporting = false }
+                do {
+                    try await Task.detached(priority: .userInitiated) {
+                        try SVGExport.write(fixture, to: url)
+                    }.value
+                } catch {
+                    exportError = error.localizedDescription
+                }
+            }
+        }
     }
 
     @MainActor
