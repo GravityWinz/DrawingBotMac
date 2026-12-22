@@ -27,21 +27,21 @@ struct GenerationCheck {
         await terminal(controller)
         precondition(controller.candidate?.request.id == request.id && controller.accepted == nil)
         controller.accept()
-        let accepted = controller.accepted?.request.id
+        let accepted = controller.accepted?.runId
         precondition(accepted == request.id)
         controller.submit(try makeRequest(source, seed: 42))
         controller.cancel()
         await terminal(controller)
-        precondition(controller.candidate == nil && controller.accepted?.request.id == accepted)
+        precondition(controller.candidate == nil && controller.accepted?.runId == accepted)
         controller.submit(try makeRequest(source, seed: 42))
         let replacement = try makeRequest(source, seed: 17)
         controller.submit(replacement)
         await terminal(controller)
-        precondition(controller.candidate?.request.id == replacement.id && controller.accepted?.request.id == accepted)
+        precondition(controller.candidate?.request.id == replacement.id && controller.accepted?.runId == accepted)
         controller.submit(try makeRequest(source, seed: 99))
         await terminal(controller)
         guard case .failed = controller.phase else { fatalError("Expected failure") }
-        precondition(controller.accepted?.request.id == accepted && controller.candidate == nil)
+        precondition(controller.accepted?.runId == accepted && controller.candidate == nil)
         controller.submit(try makeRequest(source, seed: 42))
         controller.close()
         await terminal(controller)
@@ -83,7 +83,7 @@ struct GenerationCheck {
                             let duration = start.duration(to: .now).components
                             let ms = Double(duration.seconds) * 1000 + Double(duration.attoseconds) / 1e15
                             latencies.append(ms)
-                            precondition(controller.accepted?.request.id == request.id && controller.candidate == nil)
+                            precondition(controller.accepted?.runId == request.id && controller.candidate == nil)
                             print("\(stage.rawValue): \(ms) ms")
                             break
                         }

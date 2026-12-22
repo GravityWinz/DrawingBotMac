@@ -7,10 +7,10 @@ struct GenerationRequest: Sendable {
     let configuration: SketchLinesConfiguration
 }
 
-struct EngineProvenance: Decodable, Sendable {
+struct EngineProvenance: Codable, Sendable {
     let referenceCommit: String
     let dirty: Bool
-    let buildInputsSha256: String
+    let buildInputsSha256: String?
 }
 
 struct GeneratedDrawing: Sendable {
@@ -91,7 +91,7 @@ final class GenerationController: ObservableObject {
     @Published private(set) var phase = Phase.idle
     @Published private(set) var partial: StrokePreview?
     @Published private(set) var candidate: GeneratedDrawing?
-    @Published private(set) var accepted: GeneratedDrawing?
+    @Published private(set) var accepted: AcceptedDrawing?
 
     private let generate: Worker
     private var active: (id: UUID, task: Task<GeneratedDrawing, Error>)?
@@ -122,9 +122,16 @@ final class GenerationController: ObservableObject {
 
     func accept() {
         guard let candidate else { return }
-        accepted = candidate
+        accepted = .generated(candidate)
         self.candidate = nil
         phase = .accepted
+    }
+
+    func restore(_ drawing: AcceptedDrawing) {
+        cancel()
+        candidate = nil
+        accepted = drawing
+        if !isWorking { phase = .accepted }
     }
 
     func close() {

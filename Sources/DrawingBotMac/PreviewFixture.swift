@@ -2,11 +2,25 @@ import Foundation
 
 struct PreviewFixture: Sendable {
     let paper: Paper
-    let pen: Pen
+    let pens: [Pen]
+    var pen: Pen { pens[0] }
     let workingImage: WorkingImage
     let source: String
     let strokes: [Stroke]
     let segmentCount: Int
+
+    init(paper: Paper, pen: Pen, workingImage: WorkingImage, source: String, strokes: [Stroke], segmentCount: Int) {
+        self.init(paper: paper, pens: [pen], workingImage: workingImage, source: source, strokes: strokes, segmentCount: segmentCount)
+    }
+
+    init(paper: Paper, pens: [Pen], workingImage: WorkingImage, source: String, strokes: [Stroke], segmentCount: Int) {
+        self.paper = paper
+        self.pens = pens
+        self.workingImage = workingImage
+        self.source = source
+        self.strokes = strokes
+        self.segmentCount = segmentCount
+    }
 
     struct Paper: Decodable, Sendable {
         let width: Double
@@ -14,7 +28,7 @@ struct PreviewFixture: Sendable {
         let units: String
     }
 
-    struct Pen: Decodable, Sendable {
+    struct Pen: Codable, Sendable {
         let id: String
         let color: String
         let widthMm: Double
@@ -30,7 +44,15 @@ struct PreviewFixture: Sendable {
     struct Stroke: Sendable {
         let id: String
         let groupId: String?
+        var penId: String? = nil
         let segments: [Segment]
+    }
+
+    struct PixelRect: Codable, Sendable {
+        let x: Int
+        let y: Int
+        let width: Int
+        let height: Int
     }
 
     struct WorkingImage: Decodable, Sendable {
@@ -42,6 +64,17 @@ struct PreviewFixture: Sendable {
         let clipTopPx: Int
         let plottableWidthPx: Int
         let plottableHeightPx: Int
+        var storedImageRect: PixelRect? = nil
+
+        var imageRect: PixelRect {
+            if let storedImageRect { return storedImageRect }
+            let fit = min(Double(plottableWidthPx) / Double(sourceWidthPx),
+                          Double(plottableHeightPx) / Double(sourceHeightPx))
+            let width = max(1, Int((Double(sourceWidthPx) * fit).rounded()))
+            let height = max(1, Int((Double(sourceHeightPx) * fit).rounded()))
+            return .init(x: clipLeftPx + (plottableWidthPx - width) / 2,
+                         y: clipTopPx + (plottableHeightPx - height) / 2, width: width, height: height)
+        }
     }
 
     enum LoadError: LocalizedError, Equatable {

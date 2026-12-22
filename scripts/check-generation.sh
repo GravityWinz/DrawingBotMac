@@ -11,6 +11,6 @@ if [[ $# -gt 0 ]]; then
 fi
 mkdir -p "$build"
 swiftc -swift-version 6 -O ${flags[@]+"${flags[@]}"} \
-    Sources/DrawingBotMac/{DrawingSource,SketchLinesConfiguration,PreviewFixture,StrokePreview,Generation,NativeGeneration}.swift \
+    Sources/DrawingBotMac/{DrawingSource,SketchLinesConfiguration,PreviewFixture,StrokePreview,Generation,NativeGeneration,ProjectDocument}.swift \
     scripts/check_generation.swift -o "$build/check-generation"
 "$build/check-generation" "$@"

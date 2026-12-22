@@ -98,8 +98,13 @@ The [native capability benchmark](docs/NATIVE_BENCHMARKS.md) documents the separ
   core and Swift-linked XML, physical dimensions, endpoint and pen order checks.
   Pass measured fixture geometry paths for representative large export checks.
 
-Automated checks cover the preview fixture reader, generation controller and SVG export. App presentation timing and
-persistence are separate checks. The private V4 source dependency requires an authorized checkout for bridge
+- `scripts/run-project.sh` — launch with the portable project core and no
+  reference generator dependency.
+- `scripts/check-project.sh [source.jpg ...]` — validate v1 persistence,
+  round trips and failure paths. Provide `DRAWINGBOT_ENGINE_ARCHIVE` for
+  representative generated-drawing round trips.
+
+Automated checks cover the preview fixture reader, generation controller, SVG export and project persistence. App presentation timing is a separate check. The private V4 source dependency requires an authorized checkout for bridge
 checks. Keep this inventory current when adding verification tooling.
 
 ## Source reference and Git workflow

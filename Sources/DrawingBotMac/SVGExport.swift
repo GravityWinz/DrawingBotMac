@@ -29,9 +29,14 @@ enum SVGExport {
     #endif
 
     static func data(for fixture: PreviewFixture) throws -> Data {
-        try data(paper: fixture.paper, pens: [fixture.pen],
-                 strokes: fixture.strokes.map { AssignedStroke(penIndex: 0, stroke: $0) },
-                 segmentCount: fixture.segmentCount)
+        let assignments = try fixture.strokes.map { stroke -> AssignedStroke in
+            guard let index = fixture.pens.firstIndex(where: { $0.id == (stroke.penId ?? fixture.pen.id) }) else {
+                throw ExportError.invalidDrawing
+            }
+            return AssignedStroke(penIndex: index, stroke: stroke)
+        }
+        return try data(paper: fixture.paper, pens: fixture.pens,
+                        strokes: assignments, segmentCount: fixture.segmentCount)
     }
 
     static func write(_ fixture: PreviewFixture, to url: URL) throws {
