@@ -10,8 +10,9 @@ native redesign.
 The macOS app can open a source image, configure Sketch Lines, and inspect stored
 fixture geometry with pan, zoom, and a source overlay. With the sibling engine
 available, the app generates Sketch Lines in the background, displays a provisional
-preview, and supports cancellation and explicit drawing acceptance. SVG export and
-project saving is available through the engine-enabled build. SVG export is tracked separately.
+preview, and supports cancellation and explicit drawing acceptance. Accepted
+drawings can be saved to local projects and reopened without a generator. SVG
+export is tracked separately.
 
 ## Build and run
 
