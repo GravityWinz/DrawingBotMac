@@ -23,6 +23,12 @@ enum ProjectCheck {
         let before = try encoder.encode(drawing.project)
         let after = try encoder.encode(reopened.project)
         precondition(before == after)
+        let fixtureSVG = try SVGExport.data(for: drawing.preview.fixture)
+        let reopenedSVG = try SVGExport.data(for: reopened.preview.fixture)
+        precondition(fixtureSVG == reopenedSVG)
+        let svgText = String(decoding: fixtureSVG, as: UTF8.self)
+        precondition(svgText.range(of: "data-pen-id=\"gray\"")!.lowerBound < svgText.range(of: "data-pen-id=\"black\"")!.lowerBound)
+        precondition(svgText.range(of: "data-stroke-id=\"stroke-2\"")!.lowerBound < svgText.range(of: "data-stroke-id=\"stroke-1\"")!.lowerBound)
         let old = try Data(contentsOf: saved)
         let invalid = folder.appending(path: "invalid.json")
         let badVersion = Data("{\"projectVersion\":2}".utf8)
@@ -86,7 +92,10 @@ enum ProjectCheck {
                     precondition(a.x1 == b.x1 && a.y1 == b.y1 && a.x2 == b.x2 && a.y2 == b.y2)
                 }
             }
-            print("\(source.name): \(restored.preview.fixture.segmentCount) exact segments restored without a generator call")
+            let originalSVG = try SVGExport.data(for: drawing.preview.fixture)
+            let restoredSVG = try SVGExport.data(for: restored.preview.fixture)
+            precondition(originalSVG == restoredSVG)
+            print("\(source.name): \(restored.preview.fixture.segmentCount) exact segments restored with identical SVG")
         }
     }
 }
