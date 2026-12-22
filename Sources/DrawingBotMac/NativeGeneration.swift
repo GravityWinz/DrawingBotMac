@@ -31,6 +31,8 @@ enum NativeGeneration {
         var handle: OpaquePointer?
         var info = DBMPlotInfo()
         let status = try withStagedSource(request) { file in
+            let engine = signposter.beginInterval("Engine computation", id: signposter.makeSignpostID())
+            defer { signposter.endInterval("Engine computation", engine) }
             return withExtendedLifetime(progress) {
                 file.withUnsafeFileSystemRepresentation { path in
                     dbm_run_open(path, &settings, { context, stage, count in
