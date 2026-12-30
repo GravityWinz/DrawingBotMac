@@ -225,3 +225,23 @@ explicit.
 The release app's accepted Parrot drawing panned on drag. The same surface
 in the fixture tab zoomed and restored the fitted page with the toolbar,
 using the 240,000-segment fixture.
+
+The full December 30 repeats used Apple M5 Pro, macOS 26.6.2 (25G83),
+Swift 6.4.4 and Instruments 27.3 (27C47). The built-in Retina display ran at
+60 Hz with the visible 1440 × 900 point viewport and source overlay off.
+Each run replayed the 20-second gesture sequence over 240,000 segments.
+Run 0 was the warm-up.
+
+| Run | Mountain frames | Mountain p95 / max (ms) | Parrot frames | Parrot p95 / max (ms) |
+| --- | ---: | ---: | ---: | ---: |
+| 0 | 1201 | 16.67 / 16.67 | 1201 | 16.67 / 16.67 |
+| 1 | 1199 | 16.67 / 33.33 | 1200 | 16.67 / 33.33 |
+| 2 | 1193 | 16.67 / 33.33 | 1200 | 16.67 / 33.33 |
+| 3 | 1192 | 16.67 / 50.00 | 1191 | 16.67 / 50.00 |
+| 4 | 1201 | 16.67 / 16.67 | 1194 | 16.67 / 33.33 |
+| 5 | 1195 | 16.67 / 33.33 | 1196 | 16.67 / 33.33 |
+
+Both fixtures met the declared 33.3 ms p95 and 100 ms maximum on every
+measured run. See [the full-slice evidence PR](https://github.com/GravityWinz/DrawingBotMac/pull/21)
+for the earlier results. These timings describe controlled presentation
+during replay. The native app checks cover the interactive controls separately.
