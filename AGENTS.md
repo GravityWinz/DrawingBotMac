@@ -84,6 +84,10 @@ The [native capability benchmark](docs/NATIVE_BENCHMARKS.md) documents the separ
 - `scripts/measure-preview.sh /path/to/drawing.geometry.json /path/to/new-output`
   — capture a release navigation replay with Instruments. See the
   [benchmark procedure](docs/NATIVE_BENCHMARKS.md) for the trace summary.
+
+- `scripts/measure-capability.sh /path/to/source.jpg /path/to/new-output`
+  — capture linked release generation, cancellation, export, and reopen with
+  Instruments. See the [full-slice evidence](docs/NATIVE_CAPABILITY_EVIDENCE.md).
 - `scripts/check.sh /path/to/Mountain.jpg --compare` — also run Rust formatting,
   Clippy, adapter unit tests, and both Swift-linked probes with the sibling
   checkout available. See [bridge setup](docs/RUST_BRIDGE_AUDIT.md).

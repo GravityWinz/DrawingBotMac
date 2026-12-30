@@ -7,7 +7,7 @@ Artistic acceptance requires the separate user review and physical-plot gate.
 
 ## Host and reproducibility
 
-The recorded run used Apple M5 Pro (Mac17,8), 48 GiB RAM, macOS 26.6.2 (25G83),
+The December 22 controller replays used Apple M5 Pro (Mac17,8), 48 GiB RAM, macOS 26.6.2 (25G83),
 Swift 6.4.4, Rust 1.100.1 and Instruments 27.3 (27C47). The release replay
 links the actual Swift job controller, Rust C bridge, display stroke layer,
 SVG writer and project validator. It executes one warm-up and five measured
@@ -92,7 +92,20 @@ stage and requests cancellation through the same controller. Parrot's seed
 search observations were collected in a separate signed replay from its saved
 accepted project. Twenty required observations plus five preview-preparation
 observations were successful per image. The p95 is nearest-rank over the
-twenty required observations.
+twenty required observations. The retained-memory sequence comprises five
+cancellations each in preparation, generation, transfer and preview
+preparation. Seed-search repeats are measured against the accepted baseline
+after this sequence.
+
+If a seed-search sample is missed, reuse the accepted project to capture
+additional seed-search cancellations. The command below takes the signed
+scratch executable and output directory from the main replay.
+
+```sh
+xcrun xctrace record --instrument os_signpost --output /path/to/seed.trace \
+  --target-stdout /path/to/seed.log --launch -- \
+  /path/to/output/measure-capability /path/to/source.jpg /path/to/output --seed-only
+```
 
 | Stage | Mountain (ms) | Parrot (ms) |
 | --- | --- | --- |
@@ -122,3 +135,85 @@ retained the same accepted UUID through every cancel. The additional seed
 search observations followed the retained-footprint sample. These are
 sampled physical-footprint observations, and the Instruments traces and
 raw logs remain local.
+
+## Presented-frame navigation
+
+The release navigation harness uses the same drawing surface as the app.
+Each fixture got one warm-up and five 20-second measured viewport replays
+with the overlay off. The window was visible at 1440 × 900 points on the
+built-in Retina display in temporary 60 Hz mode. The trace summary matches
+app frame lifetimes to display swaps and uses nearest-rank p95. Mountain was
+captured December 22. Instruments is processing the December 30 Parrot capture.
+
+| Run | Mountain frames | Mountain p95 / max (ms) |
+| --- | ---: | ---: |
+| 1 | 870 | 33.33 / 33.33 |
+| 2 | 910 | 33.33 / 33.33 |
+| 3 | 817 | 33.33 / 33.33 |
+| 4 | 776 | 33.33 / 50.00 |
+| 5 | 906 | 33.33 / 33.33 |
+
+Mountain passed the 100 ms maximum and exceeded the literal 33.3 ms p95 limit
+in all five runs. The p95 spans two 60 Hz refresh intervals. The earlier
+December 14 capture measured 16.67 ms p95 on the same fixture. The archived
+runs use different Swift and Instruments versions.
+[Issue #20](https://github.com/GravityWinz/DrawingBotMac/issues/20) tracks
+the investigation and repeat against the same targets.
+
+## Release app and failure paths
+
+The engine-enabled release app opened the Parrot JPEG with native file dialogs.
+With the measured settings, Cancel returned to a usable Generate action. A
+second submission displayed the actual linework and completed with 240,000
+segments. Accept Drawing enabled SVG export and project saving. After closing
+the window and creating a fresh one, Open Project restored the accepted
+240,000-segment drawing and its 2970 × 2100 working raster. The SVG exported
+from the reopened window was byte-identical to the original app export and
+the release replay export.
+
+The generator-free app separately reopened and exported the accepted large
+Mountain project and a two-pen project with an unavailable generator.
+Opening an unsupported project version left the accepted drawing available.
+The focused checks exercise failure injection and compare the retained result.
+
+| Criterion | Evidence | Outcome |
+| --- | --- | --- |
+| Native image → settings → generate → inspect → accept → export → save → close → reopen | Engine-enabled Parrot app replay and byte comparison | Pass |
+| Engine error and canceled/repeated jobs preserve acceptance | Linked lifecycle checks and timed cancellations at four engine phases | Pass |
+| Failed export and save preserve acceptance and existing output | Invalid geometry, failed writes, and atomic-save recovery checks | Pass |
+| Geometry, physical units and pen order survive export and reopen | SVG XML comparisons, versioned project round trips, exact SVG equality and generator-free app reopening | Pass |
+| Large-case workload | 240,000 segments per fixture against the 100,000 minimum | Pass |
+| Generation, transfer and export size | Five measured runs per fixture, with exact record counts and bytes reported above | Recorded |
+| Cancellation latency and memory | Both fixtures within all declared thresholds in the controller replay | Pass |
+
+The visible-stroke and file-dialog checks were manual. Navigation timings
+come from the separate viewport replay. Engine and write failure coverage
+comes from the focused behavioral checks. This evidence leaves
+artistic review and physical plots to the separate follow-on gate.
+
+## Verification commands
+
+The local Apple Silicon checks included the following commands. Here,
+`fixtures` is the local reference fixture directory, `photos` is the
+reference checkout's `TestImages` directory, and
+`DRAWINGBOT_ENGINE_ARCHIVE` points at the archive from the linked release
+build.
+
+```sh
+scripts/run-engine.sh --build -c release
+scripts/check.sh "$photos/Mountain.jpg" --compare
+scripts/check-preview-fixture.sh "$fixtures"
+scripts/check-svg.sh "$fixtures/mountain-large.geometry.json" "$fixtures/parrot-large.geometry.json"
+scripts/check-project.sh "$photos/Mountain.jpg" "$photos/Parrot.jpg"
+git diff --check origin/main...HEAD
+```
+
+Swift build, source decoding and orientation, preview loading, lifecycle,
+Rust formatting/Clippy and tests, and the C/UniFFI comparison passed. Both
+large SVG fixtures passed the XML comparison. Both generated project checks
+restored 240,000 exact segments and produced identical SVG before and after
+reopening. The local Rust toolchain emitted a debug-symbol stripping warning
+in the UniFFI build. Both linked probes built and their results matched.
+A separate December 30 Mountain run of the final replay script collected five
+samples in each required cancellation phase and reproduced the signed capture's
+SVG exactly. Its timings are separate from the signed December 22 results.
