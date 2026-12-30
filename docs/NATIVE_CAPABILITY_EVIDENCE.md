@@ -143,22 +143,25 @@ Each fixture got one warm-up and five 20-second measured viewport replays
 with the overlay off. The window was visible at 1440 × 900 points on the
 built-in Retina display in temporary 60 Hz mode. The trace summary matches
 app frame lifetimes to display swaps and uses nearest-rank p95. Mountain was
-captured December 22. Instruments is processing the December 30 Parrot capture.
+captured December 22 and Parrot on December 30.
 
-| Run | Mountain frames | Mountain p95 / max (ms) |
-| --- | ---: | ---: |
-| 1 | 870 | 33.33 / 33.33 |
-| 2 | 910 | 33.33 / 33.33 |
-| 3 | 817 | 33.33 / 33.33 |
-| 4 | 776 | 33.33 / 50.00 |
-| 5 | 906 | 33.33 / 33.33 |
+| Run | Mountain frames | Mountain p95 / max (ms) | Parrot frames | Parrot p95 / max (ms) |
+| --- | ---: | ---: | ---: | ---: |
+| 1 | 870 | 33.33 / 33.33 | 1198 | 16.67 / 33.33 |
+| 2 | 910 | 33.33 / 33.33 | 1197 | 16.67 / 50.00 |
+| 3 | 817 | 33.33 / 33.33 | 1201 | 16.67 / 16.67 |
+| 4 | 776 | 33.33 / 50.00 | 1199 | 16.67 / 33.33 |
+| 5 | 906 | 33.33 / 33.33 | 1200 | 16.67 / 33.33 |
 
-Mountain passed the 100 ms maximum and exceeded the literal 33.3 ms p95 limit
-in all five runs. The p95 spans two 60 Hz refresh intervals. The earlier
-December 14 capture measured 16.67 ms p95 on the same fixture. The archived
-runs use different Swift and Instruments versions.
-[Issue #20](https://github.com/GravityWinz/DrawingBotMac/issues/20) tracks
-the investigation and repeat against the same targets.
+| Navigation target | Mountain | Parrot |
+| --- | --- | --- |
+| p95 ≤ 33.3 ms | Fail (33.33 ms) | Pass (16.67 ms) |
+| Maximum ≤ 100 ms | Pass (50.00 ms) | Pass (50.00 ms) |
+
+Mountain's p95 spans two 60 Hz refresh intervals. The earlier December 14
+capture measured 16.67 ms p95 on the same fixture with different Swift and
+Instruments versions. [Issue #20](https://github.com/GravityWinz/DrawingBotMac/issues/20)
+tracks the investigation and repeat against the same targets.
 
 ## Release app and failure paths
 
