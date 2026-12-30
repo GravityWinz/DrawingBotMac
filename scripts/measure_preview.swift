@@ -1,5 +1,6 @@
 import AppKit
 import os
+import QuartzCore
 import SwiftUI
 
 // Standalone release harness for the same StrokeSurface used by the app.
@@ -9,6 +10,8 @@ final class PreviewBenchmark: NSObject, NSApplicationDelegate, ObservableObject 
     @Published private var elapsed = 0.0
     @Published private var drawing: StrokePreview?
     private var window: NSWindow?
+    private var replayStart: CFTimeInterval?
+    private var replayCompletion: CheckedContinuation<Void, Never>?
     private let signposter = OSSignposter(subsystem: "DrawingBotMac", category: "Navigation")
 
     static func main() {
@@ -106,18 +109,33 @@ final class PreviewBenchmark: NSObject, NSApplicationDelegate, ObservableObject 
         for run in 0...lastRun {
             let interval = signposter.beginInterval("Preview Navigation", id: signposter.makeSignpostID(),
                                                    "run=\(run)")
-            let start = ProcessInfo.processInfo.systemUptime
-            while true {
-                let t = ProcessInfo.processInfo.systemUptime - start
-                guard t < 20 else { break }
-                elapsed = t
-                try await Task.sleep(for: .milliseconds(16))
+            guard let screen else { fatalError("No benchmark display") }
+            // Drive the same continuous gesture path from display timing.
+            await withCheckedContinuation { continuation in
+                replayCompletion = continuation
+                replayStart = nil
+                let link = screen.displayLink(target: self, selector: #selector(advanceNavigation(_:)))
+                link.preferredFrameRateRange = CAFrameRateRange(minimum: 60, maximum: 60, preferred: 60)
+                link.add(to: .main, forMode: .common)
             }
             signposter.endInterval("Preview Navigation", interval)
             reportFootprint("run\(run)")
             elapsed = 0
             try await Task.sleep(for: .seconds(1))
         }
+    }
+
+    @objc private func advanceNavigation(_ link: CADisplayLink) {
+        if replayStart == nil { replayStart = link.targetTimestamp }
+        guard let replayStart else { return }
+        let t = link.targetTimestamp - replayStart
+        if t >= 20 {
+            link.invalidate()
+            replayCompletion?.resume()
+            replayCompletion = nil
+            return
+        }
+        elapsed = t
     }
 
     private func reportFootprint(_ phase: String) {
