@@ -139,7 +139,8 @@ generation, preview, and export workload under the prescribed repetitions.
 
 Use full Xcode for Instruments. The release harness opens a visible 1440 × 900
 viewport on a 60 Hz display, loads one fixture, and applies the same pan and
-zoom transforms as the app. It replays the 20-second sequence six times. The
+zoom transforms as the app. The AppKit display link samples the 20-second
+path at display refresh boundaries. It replays the sequence six times. The
 first replay is a warm-up. The harness reports physical footprint and peak from
 the kernel's task accounting. The source overlay is off for these runs.
 
@@ -204,3 +205,23 @@ swaps labeled Built-In Display and were excluded from this comparison.
 The preview uses a CPU-rendered stroke layer after the initial vector redraw
 showed complex render-server work. Run-time navigation changes the layer
 transform. The authoritative geometry stays at its original precision.
+
+### Display-paced navigation repeat
+
+Issue [#20](https://github.com/GravityWinz/DrawingBotMac/issues/20) uses the
+AppKit display link to sample the same continuous gesture path once per
+display refresh. The timer-driven replay used relative 16 ms waits, leaving
+its update cadence dependent on scheduler timing. The frame calculation
+still uses app frame lifetimes and presented display swaps. The drawing
+surface, geometry and thresholds are the same as the full-slice baseline.
+
+The December 30 comparison ran both drivers with one warm-up and one measured
+Mountain repeat. The timer driver presented 1,200 frames and the display link
+presented 1,199. Both measured 16.67 ms at p95 and 33.33 ms maximum. The
+December 22 miss did not reproduce in the short timer-driven control, so its
+cause remains undetermined. Display-driven updates make the benchmark cadence
+explicit.
+
+The release app's accepted Parrot drawing panned on drag. The same surface
+in the fixture tab zoomed and restored the fitted page with the toolbar,
+using the 240,000-segment fixture.
