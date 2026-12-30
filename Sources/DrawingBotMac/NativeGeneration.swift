@@ -15,6 +15,14 @@ enum NativeGeneration {
         _ request: GenerationRequest,
         publish: @escaping @Sendable (GenerationUpdate) -> Void
     ) throws -> GeneratedDrawing {
+        try run(request, publish: publish, observeCheckpoint: nil)
+    }
+
+    static func run(
+        _ request: GenerationRequest,
+        publish: @escaping @Sendable (GenerationUpdate) -> Void,
+        observeCheckpoint: (@Sendable (UInt32) -> Void)?
+    ) throws -> GeneratedDrawing {
         #if DRAWINGBOT_ENGINE
         let interval = signposter.beginInterval("Generation", id: signposter.makeSignpostID())
         defer { signposter.endInterval("Generation", interval) }
@@ -27,10 +35,12 @@ enum NativeGeneration {
             seed: configuration.seed, line_limit: UInt32(configuration.lineMaxLimit),
             min_length: UInt32(configuration.minLineLength), max_length: UInt32(configuration.maxLineLength)
         )
-        let progress = EngineProgress(total: configuration.lineMaxLimit, publish: publish)
+        let progress = EngineProgress(total: configuration.lineMaxLimit, publish: publish, observeCheckpoint: observeCheckpoint)
         var handle: OpaquePointer?
         var info = DBMPlotInfo()
         let status = try withStagedSource(request) { file in
+            let engine = signposter.beginInterval("Engine computation", id: signposter.makeSignpostID())
+            defer { signposter.endInterval("Engine computation", engine) }
             return withExtendedLifetime(progress) {
                 file.withUnsafeFileSystemRepresentation { path in
                     dbm_run_open(path, &settings, { context, stage, count in
@@ -89,15 +99,19 @@ private let signposter = OSSignposter(subsystem: "DrawingBotMac", category: "Job
 private final class EngineProgress {
     let total: Int
     let publish: @Sendable (GenerationUpdate) -> Void
+    private let observeCheckpoint: (@Sendable (UInt32) -> Void)?
     private var last: GenerationProgress.Stage?
     private var lastPublished = ContinuousClock.now
 
-    init(total: Int, publish: @escaping @Sendable (GenerationUpdate) -> Void) {
+    init(total: Int, publish: @escaping @Sendable (GenerationUpdate) -> Void,
+         observeCheckpoint: (@Sendable (UInt32) -> Void)?) {
         self.total = total
         self.publish = publish
+        self.observeCheckpoint = observeCheckpoint
     }
 
     func report(_ stage: UInt32, _ count: Int) {
+        observeCheckpoint?(stage)
         switch stage {
         case UInt32(DBM_PREPARATION): update(.preparation, completed: nil, total: total)
         case UInt32(DBM_SEED_SEARCH), UInt32(DBM_GENERATION): update(.generation, completed: count, total: total)
