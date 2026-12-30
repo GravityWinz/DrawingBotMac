@@ -6,6 +6,9 @@ Generate a small control and a large case for each image with Sketch Lines.
 Keep the reference images and their generated geometry local pending a reuse
 review. The reproducible fixture manifest records inputs and output fingerprints.
 
+The [full-slice evidence](NATIVE_CAPABILITY_EVIDENCE.md) records the issue #10
+end-to-end repeat and its results against these thresholds.
+
 ## Acceptance thresholds
 
 Apply these on the Apple Silicon reference Mac with a release build, a 1440 × 900

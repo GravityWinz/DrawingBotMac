@@ -122,6 +122,17 @@ Run `scripts/check-project.sh` for Rust validation and Swift round-trip checks.
 To check representative generated projects, provide the built native engine
 archive through `DRAWINGBOT_ENGINE_ARCHIVE` and pass reference JPEG paths.
 
+## Verify the native slice
+
+The [technical evidence](docs/NATIVE_CAPABILITY_EVIDENCE.md) records the
+release-app round trip, large-drawing measurements and benchmark outcomes.
+Run `scripts/run-engine.sh --build -c release` to build the linked release
+executable. With full Xcode selected for Instruments, use
+`scripts/measure-capability.sh /path/to/source.jpg /path/to/new-output` for
+generation, cancellation, SVG export and project reopening measurements.
+The [navigation procedure](docs/NATIVE_BENCHMARKS.md#presented-frame-navigation-measurement)
+captures presented frames on a visible 60 Hz display.
+
 ## Preview a drawing fixture
 
 Generate a fixture directory using the
