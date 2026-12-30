@@ -36,7 +36,7 @@ struct CapabilityCheck {
             // Load the acceptance from the completed benchmark. No generator is
             // needed to establish this baseline.
             let accepted = try await Task.detached { try ProjectStore.open(project) }.value
-            try await seedCancellations(source: source, configuration: configuration, accepted: accepted)
+            _ = try await seedCancellations(source: source, configuration: configuration, accepted: accepted)
             return
         }
         var digest: String?
@@ -99,7 +99,7 @@ struct CapabilityCheck {
         let peak = sample.peak
         try await Task.sleep(for: .seconds(2))
         let acceptedBaseline = sample.current
-        guard let accepted = state.accepted?.runId else { throw Failure("Missing accepted baseline") }
+        guard let accepted = state.accepted else { throw Failure("Missing accepted baseline") }
         sample.reset()
         var latencies: [Double] = []
         for stage in [GenerationProgress.Stage.preparation, .generation, .transfer, .preview] {
@@ -116,9 +116,9 @@ struct CapabilityCheck {
                         try await terminal(state)
                         signposter.endInterval("Cancel request to terminal", interval)
                         let latency = milliseconds(start.duration(to: .now))
-                        latencies.append(latency)
+                        if stage != .preview { latencies.append(latency) }
                         observed += 1
-                        guard state.accepted?.runId == accepted && state.candidate == nil else { throw Failure("Acceptance changed on cancel") }
+                        guard state.accepted?.runId == accepted.runId && state.candidate == nil else { throw Failure("Acceptance changed on cancel") }
                         print("cancel_stage=\(stage.rawValue) latency_ms=\(latency)")
                         break
                     }
@@ -131,24 +131,28 @@ struct CapabilityCheck {
         }
         try await Task.sleep(for: .seconds(2))
         let retained = sample.current
-        let sorted = latencies.sorted()
-        print("summary strokes=\(expectedStrokes) segments=\(expectedSegments) endpoint_records=\(expectedSegments * 2) packed_endpoint_bytes=\(expectedSegments * 32) segment_record_bytes=\(expectedSegments * 40) geometry_payload_bytes=\(geometryPayloadBytes) idle_bytes=\(idle) peak_bytes=\(peak) accepted_baseline_bytes=\(acceptedBaseline) cancel_peak_bytes=\(sample.peak) retained_bytes=\(retained) generation_median_ms=\(generationTimes.sorted()[2]) cancellation_count=\(latencies.count) cancellation_p95_ms=\(sorted.isEmpty ? 0 : sorted[Int(ceil(Double(sorted.count) * 0.95)) - 1]) cancellation_max_ms=\(sorted.last ?? 0)")
-        fflush(nil)
-        if let drawing = state.accepted {
-            try await seedCancellations(source: source, configuration: configuration, accepted: drawing)
+        let cancelPeak = sample.peak
+        let seedLatencies = try await seedCancellations(source: source, configuration: configuration, accepted: accepted)
+        let sorted = (latencies + seedLatencies).sorted()
+        let p95 = sorted.isEmpty ? 0 : sorted[Int(ceil(Double(sorted.count) * 0.95)) - 1]
+        print("summary strokes=\(expectedStrokes) segments=\(expectedSegments) endpoint_records=\(expectedSegments * 2) packed_endpoint_bytes=\(expectedSegments * 32) segment_record_bytes=\(expectedSegments * 40) geometry_payload_bytes=\(geometryPayloadBytes) idle_bytes=\(idle) peak_bytes=\(peak) accepted_baseline_bytes=\(acceptedBaseline) cancel_peak_bytes=\(cancelPeak) retained_bytes=\(retained) generation_median_ms=\(generationTimes.sorted()[2]) required_cancellation_count=\(sorted.count) cancellation_p95_ms=\(p95) cancellation_max_ms=\(sorted.last ?? 0)")
+        if sorted.count != 20 {
+            print("incomplete cancellation coverage: expected five samples in each required phase")
         }
+        fflush(nil)
         state.close()
     }
 
     @MainActor static func seedCancellations(source: DrawingSource, configuration: SketchLinesConfiguration,
-                                             accepted: AcceptedDrawing) async throws {
+                                             accepted: AcceptedDrawing) async throws -> [Double] {
         let checkpoint = CheckpointObservation()
         let state = GenerationController { request, publish in
             try NativeGeneration.run(request, publish: publish, observeCheckpoint: { checkpoint.update($0) })
         }
         state.restore(accepted)
-        var observed = 0
-        for _ in 0..<10 where observed < 5 {
+        var latencies: [Double] = []
+        defer { state.close() }
+        for _ in 0..<10 where latencies.count < 5 {
             checkpoint.update(0)
             state.submit(.init(source: source, configuration: configuration))
             let deadline = ContinuousClock.now.advanced(by: .seconds(60))
@@ -160,18 +164,19 @@ struct CapabilityCheck {
                     try await terminal(state)
                     signposter.endInterval("Seed cancel request to terminal", interval)
                     guard state.accepted?.runId == accepted.runId && state.candidate == nil else { throw Failure("Acceptance changed on seed cancel") }
-                    print("cancel_stage=Seed search latency_ms=\(milliseconds(start.duration(to: .now)))")
+                    let latency = milliseconds(start.duration(to: .now))
+                    print("cancel_stage=Seed search latency_ms=\(latency)")
                     fflush(nil)
-                    observed += 1
+                    latencies.append(latency)
                     break
                 }
                 guard ContinuousClock.now < deadline else { throw Failure("Seed stage timeout") }
                 try await Task.sleep(for: .microseconds(100))
             }
         }
-        print("cancel_stage=Seed search observed=\(observed)")
+        print("cancel_stage=Seed search observed=\(latencies.count)")
         fflush(nil)
-        state.close()
+        return latencies
     }
 
     @MainActor static func terminal(_ state: GenerationController) async throws {
@@ -225,7 +230,6 @@ struct CapabilityCheck {
     func record() { peak = max(peak, current) }
     func reset() { peak = current }
 }
-
 
 // Only used for targeted measurements. Normal generation supplies no observer.
 private final class CheckpointObservation: @unchecked Sendable {

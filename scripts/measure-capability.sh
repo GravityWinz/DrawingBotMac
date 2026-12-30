@@ -35,6 +35,7 @@ codesign --force --sign - --entitlements "$output/trace-entitlements.plist" "$ou
     swift --version
     cargo --version
     rustc --version
+    xcrun xctrace version
     shasum -a 256 "$source"
     cat "$stage/provenance.json"
     cat "$stage/reference-status.txt"
@@ -44,7 +45,7 @@ caffeinate -d xcrun xctrace record --instrument os_signpost --instrument 'VM Tra
     --time-limit 600s --output "$output/capability.trace" --target-stdout "$output/measurements.log" \
     --launch -- "$output/measure-capability" "$source" "$output" || trace_status=$?
 printf '%s\n' "$trace_status" > "$output/trace-exit-status.txt"
-grep '^summary ' "$output/measurements.log"
+grep -E '^(summary |incomplete cancellation coverage:)' "$output/measurements.log"
 xcrun xctrace export --input "$output/capability.trace" \
     --xpath "/trace-toc/run/data/table[@schema='os-signpost']" --output "$output/signposts.xml"
 swift scripts/summarize_capability.swift "$output/signposts.xml" | tee "$output/intervals.txt"
