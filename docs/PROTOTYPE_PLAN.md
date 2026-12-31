@@ -30,8 +30,9 @@ Do not copy the entire V4 application or create a shared-engine repository now.
 ## Artistic experiment
 
 Compare V3 Classic Sketch, current Rust, Flow, and restrained contour/hatching on
-matched inputs and physical constraints. Existing research tooling is sufficient
-for initial comparisons. Select results visually and physically plot a small set.
+matched inputs and physical constraints. Start with the frozen
+[V3 and current Rust baseline](CLASSIC_SKETCH_BASELINE.md). Select results visually and physically
+plot a small set.
 Technical success does not establish artistic success.
 
 ## Subsequent gates
