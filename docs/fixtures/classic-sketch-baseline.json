@@ -1,0 +1,193 @@
+{
+  "referenceCommit": "4d04aab9dcdbdb14f10d220d49ca2fee092cf735",
+  "host": {
+    "cpu": "Apple M5 Pro",
+    "macOS": "26.6.2 (25G83)"
+  },
+  "v3": {
+    "version": "DrawingBotV3 Free 1.6.25 Stable",
+    "preset": "Single Pen Style V1",
+    "presetFileSHA256": "04c493798476d33ed6335323ff95a5bbfe66ecc7fac6a15989e3bd5e61b65c36",
+    "ignoredSourceSHA256": {
+      "JFXShapeActionTarget.java": "a04bcbab0cb8e8e046a8e09f61860e745ee455bf9c4dc6db19d09f9e9d00b5c8",
+      "JFXShapeListActionTarget.java": "9471f81341a28831d15ce0509a8e3e217fa7dd49f849ff0308cc07e2ea919879"
+    },
+    "jdk": "Temurin 19.0.2+7",
+    "gradle": "7.6",
+    "javaFX": "19.0.2.1"
+  },
+  "rust": {
+    "trackedBaseWithLocalEngineEdits": true,
+    "rustc": "1.100.1",
+    "librarySourceSHA256": "bff7cbed31f4e6457677326acada0d6adcb6cee4dbb4ecaa0b0d8be21b7c67c0",
+    "cargoLockSHA256": "83a232e3d851c977bc743a7020d07616ae5de1442f0fc70aecbb3d2ddbf72447",
+    "segmentSafetyBudget": 500000,
+    "settings": {
+      "lineMaxLimit": -1,
+      "plottingResolution": 1.0,
+      "lineDensity": 90.0,
+      "minLineLength": 2,
+      "maxLineLength": 40,
+      "startAngleMin": -72,
+      "startAngleMax": -52,
+      "drawingDeltaAngle": 360,
+      "shading": false,
+      "shadingThreshold": 50,
+      "shadingDeltaAngle": 180,
+      "angleTests": 20,
+      "unlimitedTests": false,
+      "shouldLiftPen": true,
+      "squiggleMinLength": 25,
+      "squiggleMaxLength": 500,
+      "randomSeed": 0,
+      "squiggleMaxDeviation": 25,
+      "eraseRadiusMin": 1.0,
+      "eraseRadiusMax": 24.0,
+      "eraseMin": 50,
+      "eraseMax": 50,
+      "tone": 100.0,
+      "optimisePathOrder": true
+    },
+    "raster": {
+      "policy": "parity",
+      "targetPenWidth": 0.35,
+      "rescaleMode": "normal-quality",
+      "importDpi": 150
+    },
+    "drawingArea": {
+      "width": 210,
+      "height": 297,
+      "units": "mm",
+      "scalingMode": "original",
+      "padding": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      }
+    }
+  },
+  "comparison": {
+    "renderer": "resvg-js 2.6.2",
+    "background": "#ffffff",
+    "renderScale": "one source pixel per render pixel",
+    "seed": 0,
+    "penDistribution": "even-weighted",
+    "pensInPaintOrder": [
+      {
+        "penId": "copic-original-n2-neutral-gray",
+        "color": "#DADBDD",
+        "widthMm": 0.35
+      },
+      {
+        "penId": "copic-original-n4-neutral-gray",
+        "color": "#BCBDC1",
+        "widthMm": 0.35
+      },
+      {
+        "penId": "copic-original-n6-neutral-gray",
+        "color": "#949599",
+        "widthMm": 0.35
+      },
+      {
+        "penId": "copic-original-n8-neutral-gray",
+        "color": "#636466",
+        "widthMm": 0.35
+      },
+      {
+        "penId": "copic-original-n10-neutral-gray",
+        "color": "#312F30",
+        "widthMm": 0.35
+      },
+      {
+        "penId": "copic-original-100-black",
+        "color": "#312B2B",
+        "widthMm": 0.35
+      }
+    ]
+  },
+  "fixtures": {
+    "Parrot": {
+      "sourceSHA256": "ab4861f3e15935ef7c48edf7a07841a1c833b14630a15a066b6012ec0f000191",
+      "v3SHA256": "9d73e24d7cfd09b0707f9fa89127c49bb8a6e3d3bbb56e38ec0491634c756de2",
+      "rustSHA256": "f0a2b9e80fe70387ad3bed890c6280d955f2968133e50a7358fcb0a20fa20b0b",
+      "v3PagePixels": [
+        2931.0,
+        1954.0
+      ],
+      "rustPageMillimetres": [
+        1025.85,
+        683.9
+      ],
+      "renderPixels": [
+        2931,
+        1954
+      ],
+      "v3SVGLineCommands": 171257,
+      "rustSVGLineCommands": 169796,
+      "v3SVGPathElements": 3828,
+      "rustSVGPathElements": 3809,
+      "v3Layers": [
+        "Copic_Original_N2_Neutral_Gray",
+        "Copic_Original_N4_Neutral_Gray",
+        "Copic_Original_N6_Neutral_Gray",
+        "Copic_Original_N8_Neutral_Gray",
+        "Copic_Original_N10_Neutral_Gray",
+        "Copic_Original_100_Black"
+      ],
+      "rustLayers": [
+        "copic-original-n2-neutral-gray",
+        "copic-original-n4-neutral-gray",
+        "copic-original-n6-neutral-gray",
+        "copic-original-n8-neutral-gray",
+        "copic-original-n10-neutral-gray",
+        "copic-original-100-black"
+      ],
+      "v3MeanLuminance": 217.81998992871527,
+      "rustMeanLuminance": 214.43848100302174,
+      "meanPixelLuminanceDifference": 35.95606105210004,
+      "v3SVGWithExportDateNormalizedSHA256": "6d5c07330068ef95f8b5f2acfb8439bf203bc383069ea3c0ce393a21db907541"
+    },
+    "Mountain": {
+      "sourceSHA256": "674535915ea1185ac378a48e6462dafd15140d89a87ba5f60501df7871de5d6b",
+      "v3SHA256": "1f77bc4104417cf3cef3b41619af18409eb7f9bfd033774819ba7d79a17fae46",
+      "rustSHA256": "448dd31c49e9989a2c91830dfd82bcdfbaf8814d5e2958ac0c25613944d0506d",
+      "v3PagePixels": [
+        1920.0,
+        1080.0
+      ],
+      "rustPageMillimetres": [
+        672.0,
+        378.0
+      ],
+      "renderPixels": [
+        1920,
+        1080
+      ],
+      "v3SVGLineCommands": 186788,
+      "rustSVGLineCommands": 183584,
+      "v3SVGPathElements": 3343,
+      "rustSVGPathElements": 3385,
+      "v3Layers": [
+        "Copic_Original_N2_Neutral_Gray",
+        "Copic_Original_N4_Neutral_Gray",
+        "Copic_Original_N6_Neutral_Gray",
+        "Copic_Original_N8_Neutral_Gray",
+        "Copic_Original_N10_Neutral_Gray",
+        "Copic_Original_100_Black"
+      ],
+      "rustLayers": [
+        "copic-original-n2-neutral-gray",
+        "copic-original-n4-neutral-gray",
+        "copic-original-n6-neutral-gray",
+        "copic-original-n8-neutral-gray",
+        "copic-original-n10-neutral-gray",
+        "copic-original-100-black"
+      ],
+      "v3MeanLuminance": 170.6482957175926,
+      "rustMeanLuminance": 172.65594714506173,
+      "meanPixelLuminanceDifference": 46.273664158950616,
+      "v3SVGWithExportDateNormalizedSHA256": "4f2bc8209825ae7f1956c1559cef8b7a3f914e9829283a3d86ef8789ba7a4d46"
+    }
+  }
+}
